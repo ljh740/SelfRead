@@ -1,0 +1,350 @@
+import Foundation
+import Observation
+
+/// 阅读位置：章节序号 + 段落序号（-1 表示章节标题）
+struct ReadPosition: Hashable, Comparable {
+    var chapter: Int
+    var paragraph: Int
+
+    static func < (lhs: ReadPosition, rhs: ReadPosition) -> Bool {
+        (lhs.chapter, lhs.paragraph) < (rhs.chapter, rhs.paragraph)
+    }
+}
+
+/// 已转换好显示文字（简繁）的章节
+struct DisplayChapter {
+    var title: String
+    var paragraphs: [String]
+}
+
+/// 滚动模式的一行
+struct ReaderLine: Identifiable {
+    enum Kind {
+        case title(String)
+        case paragraph(String)
+        case footer(Int)
+    }
+
+    var id: ReadPosition
+    var kind: Kind
+}
+
+@MainActor
+@Observable
+final class ReaderModel {
+    enum Phase: Equatable {
+        case loading
+        case ready
+        case failed(String)
+    }
+
+    private(set) var book: BookMeta
+    @ObservationIgnored private let api: BookRepository
+    @ObservationIgnored private let library: LibraryStore
+
+    private(set) var catalog: [ChapterRef] = []
+    private(set) var display: [Int: DisplayChapter] = [:]
+    private(set) var failures: [Int: String] = [:]
+    private(set) var loading: Set<Int> = []
+    private(set) var phase: Phase = .loading
+
+    /// 当前阅读位置（随滚动 / 翻页更新）
+    private(set) var position = ReadPosition(chapter: 0, paragraph: 0)
+    /// 需要视图跳转到的位置；anchorToken 变化即表示一次跳转
+    private(set) var anchor = ReadPosition(chapter: 0, paragraph: 0)
+    private(set) var anchorToken = 0
+
+    /// 听书正在朗读的位置（视图据此高亮并跟随）
+    private(set) var speaking: ReadPosition?
+
+    /// 滚动模式下连续展示的章节范围及对应的行（预先生成，避免视图每帧重算）
+    private(set) var scrollRange = 0...0
+    private(set) var scrollLines: [ReaderLine] = []
+
+    @ObservationIgnored private var raw: [Int: ChapterText] = [:]
+    @ObservationIgnored private var simplified = true
+    @ObservationIgnored private var filter: ParagraphFilter
+    /// 简繁或屏蔽词变化、显示文字重新生成后递增，分页模式据此重新排版
+    private(set) var displayRevision = 0
+    @ObservationIgnored private var pendingLoads: [Int: Task<ChapterText, Error>] = [:]
+    /// 已换源停用：不再写入旧来源的进度
+    @ObservationIgnored private var isRetired = false
+    @ObservationIgnored private var progressTask: Task<Void, Never>?
+
+    init(book: BookMeta, api: BookRepository, library: LibraryStore, simplified: Bool, blockRules: [BlockRule] = []) {
+        self.book = book
+        self.api = api
+        self.library = library
+        self.simplified = simplified
+        filter = ParagraphFilter(rules: blockRules)
+    }
+
+    var currentTitle: String {
+        if let title = display[position.chapter]?.title { return title }
+        return catalog.indices.contains(position.chapter) ? catalog[position.chapter].title : ""
+    }
+
+    var hasPrevious: Bool { position.chapter > 0 }
+    var hasNext: Bool { position.chapter + 1 < catalog.count }
+
+    /// 换源成功后停用
+    func retire() {
+        isRetired = true
+        progressTask?.cancel()
+        pendingLoads.values.forEach { $0.cancel() }
+    }
+
+    // MARK: - 启动
+
+    func start(chapterIndex: Int?, paragraph: Int = 0) async {
+        phase = .loading
+        library.clearUpdate(book.id)
+        var catalogFresh = false
+        if catalog.isEmpty, let cached = api.cachedCatalog(book.id) {
+            catalog = cached
+        }
+        if catalog.isEmpty {
+            do {
+                catalog = try await api.catalog(book.id)
+                catalogFresh = true
+            } catch {
+                phase = .failed(NetworkMonitor.shared.describe(error, offlineHint: "网络不可用：这本书还没有缓存目录，联网后再打开"))
+                return
+            }
+        }
+
+        var target = ReadPosition(chapter: 0, paragraph: 0)
+        if let chapterIndex {
+            target.chapter = chapterIndex
+            target.paragraph = paragraph
+        } else if let progress = library.progress(for: book.id) {
+            // 优先按章节 ID 定位，目录变动后仍能找回位置
+            target.chapter = catalog.firstIndex(where: { $0.id == progress.chapterId }) ?? progress.chapterIndex
+            target.paragraph = progress.paragraph
+        }
+        target.chapter = min(max(target.chapter, 0), catalog.count - 1)
+        #if DEBUG || DEBUGHOOKS
+        NSLog("[Reader] 打开 %@ 第 %d 章 第 %d 段", book.id, target.chapter, target.paragraph)
+        #endif
+
+        await open(target)
+        await refreshMeta()
+
+        if !catalogFresh {
+            if let fresh = try? await api.catalog(book.id), !fresh.isEmpty {
+                catalog = fresh
+            }
+        }
+    }
+
+    /// 用书籍详情（优先缓存）修正书名、作者、封面，保证书架与阅读记录信息准确
+    private func refreshMeta() async {
+        var detail = api.cachedBook(book.id)
+        if detail == nil { detail = try? await api.book(book.id) }
+        guard let meta = detail?.meta, meta != book else { return }
+        book = meta
+        library.updateMeta(meta)
+    }
+
+    // MARK: - 跳转
+
+    func open(_ target: ReadPosition) async {
+        guard catalog.indices.contains(target.chapter) else { return }
+        if display[target.chapter] == nil { phase = .loading }
+        do {
+            try await load(target.chapter)
+            let target = visible(target)
+            scrollRange = target.chapter...target.chapter
+            rebuildLines()
+            position = target
+            anchor = target
+            anchorToken += 1
+            phase = .ready
+            commitProgress()
+            prefetchNext(after: target.chapter)
+        } catch {
+            phase = .failed(NetworkMonitor.shared.describe(error, offlineHint: "网络不可用：该章节尚未缓存，联网后再试"))
+        }
+    }
+
+    func openChapter(_ index: Int) async {
+        await open(ReadPosition(chapter: index, paragraph: 0))
+    }
+
+    func retry() async {
+        await open(anchor)
+    }
+
+    /// 目标段落被屏蔽时，改为其后（没有则其前）最近的可见段落
+    private func visible(_ target: ReadPosition) -> ReadPosition {
+        guard let paragraphs = display[target.chapter]?.paragraphs, paragraphs.indices.contains(target.paragraph),
+              paragraphs[target.paragraph].isEmpty else { return target }
+        let next = paragraphs[target.paragraph...].firstIndex { !$0.isEmpty }
+            ?? paragraphs[..<target.paragraph].lastIndex { !$0.isEmpty }
+        return ReadPosition(chapter: target.chapter, paragraph: next ?? 0)
+    }
+
+    // MARK: - 简繁与屏蔽词
+
+    func setBlockRules(_ rules: [BlockRule]) {
+        let new = ParagraphFilter(rules: rules)
+        guard new != filter else { return }
+        filter = new
+        rebuildDisplay()
+    }
+
+    private func rebuildDisplay() {
+        for (index, chapter) in raw {
+            display[index] = Self.makeDisplay(chapter, simplified: simplified, filter: filter)
+        }
+        rebuildLines()
+        displayRevision += 1
+    }
+
+    func setSimplified(_ value: Bool) {
+        guard value != simplified else { return }
+        simplified = value
+        rebuildDisplay()
+    }
+
+    nonisolated private static func makeDisplay(_ chapter: ChapterText, simplified: Bool, filter: ParagraphFilter) -> DisplayChapter {
+        let convert: (String) -> String = simplified ? ChineseConverter.toSimplified : { $0 }
+        return DisplayChapter(title: convert(chapter.title), paragraphs: chapter.paragraphs.map { convert(filter.apply($0)) })
+    }
+
+    // MARK: - 加载
+
+    func load(_ index: Int) async throws {
+        if display[index] != nil { return }
+        guard catalog.indices.contains(index) else { throw EngineError.parse("章节不存在") }
+        if let pending = pendingLoads[index] {
+            _ = try await pending.value
+            return
+        }
+
+        let ref = catalog[index]
+        let task = Task { [api, book] in
+            try await api.chapter(bookId: book.id, chapterId: ref.id)
+        }
+        pendingLoads[index] = task
+        loading.insert(index)
+        defer {
+            pendingLoads[index] = nil
+            loading.remove(index)
+        }
+        do {
+            var chapter = try await task.value
+            if chapter.title.isEmpty { chapter.title = ref.title }
+            // 繁简转换放到后台线程，避免卡住界面
+            let simplified = self.simplified, filter = self.filter
+            let converted = await Task.detached(priority: .userInitiated) {
+                Self.makeDisplay(chapter, simplified: simplified, filter: filter)
+            }.value
+            raw[index] = chapter
+            // 转换期间设置可能已改变，以最新设置为准
+            display[index] = simplified == self.simplified && filter == self.filter
+                ? converted : Self.makeDisplay(chapter, simplified: self.simplified, filter: self.filter)
+            failures[index] = nil
+        } catch {
+            failures[index] = NetworkMonitor.shared.describe(error, offlineHint: "网络不可用，已读到缓存的最后一章；联网后自动继续")
+            throw error
+        }
+    }
+
+    /// 稍后依次预取后两章（已缓存的直接读本地）；延迟执行，避免挤占用户当前操作的请求
+    func prefetchNext(after index: Int) {
+        let targets = [index + 1, index + 2].filter {
+            catalog.indices.contains($0) && display[$0] == nil && pendingLoads[$0] == nil
+        }
+        guard !targets.isEmpty else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            for target in targets { try? await load(target) }
+        }
+    }
+
+    /// 滚动模式：在末尾追加下一章
+    func appendNext() async {
+        let next = scrollRange.upperBound + 1
+        guard catalog.indices.contains(next) else { return }
+        do {
+            try await load(next)
+            scrollRange = scrollRange.lowerBound...next
+            rebuildLines()
+            prefetchNext(after: next)
+        } catch {}
+    }
+
+    /// 滚动模式：在开头插入上一章
+    func prependPrevious() async {
+        let previous = scrollRange.lowerBound - 1
+        guard previous >= 0 else { return }
+        do {
+            try await load(previous)
+            scrollRange = previous...scrollRange.upperBound
+            rebuildLines()
+        } catch {}
+    }
+
+    private func rebuildLines() {
+        var lines: [ReaderLine] = []
+        for index in scrollRange {
+            guard let chapter = display[index] else { continue }
+            lines.append(ReaderLine(id: ReadPosition(chapter: index, paragraph: -1), kind: .title(chapter.title)))
+            for (i, text) in chapter.paragraphs.enumerated() where !text.isEmpty {
+                lines.append(ReaderLine(id: ReadPosition(chapter: index, paragraph: i), kind: .paragraph("\u{3000}\u{3000}" + text)))
+            }
+        }
+        lines.append(ReaderLine(id: ReadPosition(chapter: scrollRange.upperBound, paragraph: Int.max), kind: .footer(scrollRange.upperBound)))
+        scrollLines = lines
+    }
+
+    // MARK: - 听书跟随
+
+    /// 朗读推进到新段落：滚动模式确保该章已在列表中，并把朗读位置作为阅读进度
+    func followSpeech(_ position: ReadPosition?) {
+        speaking = position
+        guard let position else { return }
+        if !scrollRange.contains(position.chapter), display[position.chapter] != nil {
+            if position.chapter == scrollRange.upperBound + 1 {
+                scrollRange = scrollRange.lowerBound...position.chapter
+            } else {
+                scrollRange = position.chapter...position.chapter
+            }
+            rebuildLines()
+            prefetchNext(after: position.chapter)
+        }
+        updatePosition(ReadPosition(chapter: position.chapter, paragraph: max(position.paragraph, 0)))
+    }
+
+    // MARK: - 进度
+
+    func updatePosition(_ newValue: ReadPosition) {
+        guard newValue != position, catalog.indices.contains(newValue.chapter) else { return }
+        #if DEBUG || DEBUGHOOKS
+        NSLog("[Reader] 位置更新 %d/%d", newValue.chapter, newValue.paragraph)
+        #endif
+        position = newValue
+        // 阅读过程中位置变化非常频繁，合并后再写入书架，避免书架界面跟着反复刷新
+        progressTask?.cancel()
+        progressTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            self?.commitProgress()
+        }
+    }
+
+    func commitProgress() {
+        progressTask?.cancel()
+        progressTask = nil
+        guard !isRetired, catalog.indices.contains(position.chapter) else { return }
+        let ref = catalog[position.chapter]
+        library.updateProgress(book, progress: ReadingProgress(
+            chapterIndex: position.chapter,
+            chapterId: ref.id,
+            chapterTitle: ref.title,
+            paragraph: max(position.paragraph, 0),
+            totalChapters: catalog.count
+        ))
+    }
+}

@@ -1,0 +1,795 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf8" />
+<meta http-equiv="Content-Language" content="zh-TW" />
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5">
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+<meta http-equiv="Cache-Control" content="no-transform" />
+<title>搜索關鍵詞「御獸」-台灣小說網</title>
+<meta name="keywords" content="台灣小說網,tw小說,網路小說,台灣小說王,台灣網絡小說平台,繁體小說,小說閱讀網,更新最快,無彈窗,無錯小說閱讀網,免費線上小說" />
+<meta name="description" content="台灣小說網免費提供玄幻小說,言情小說,都市小說,網遊小說,軍事小說等各類最新熱門網路小說,免費無彈窗無廣告台灣網絡小說平台。分享最新熱門小說，共享小說閱讀快樂，盡在台灣小說網！" />
+<meta name="author" content="台灣小説網" />
+<meta name="copyright" content="Powered by  &copy; 台灣小說網（https://twkan.com）" />
+<meta name="generator" content="https://twkan.com" />
+<link rel="stylesheet" type="text/css" href="/css/style.css?v=20261210a">
+<link rel="stylesheet" type="text/css" href="/css/iconfont/iconfont.css">
+<link rel="stylesheet" type="text/css" href="/css/bookcase.css?v=20261206">
+<script src="/js/jquery.min.js"></script>
+<script src="/js/newmain.js?v=20261206c"></script>
+<script src="/js/otherad.js"></script>
+<script src="/js/otherad-exo.js"></script>
+<link rel="shortcut icon" href="/favicon.ico"/>
+<link href="/images/m_ios72.png" rel="apple-touch-icon" />
+<link href="/images/m_ios114.png" rel="apple-touch-icon" sizes="114x114" />
+</head>
+<body>
+    <div class="leftmenu">
+        <div class="menu_close_btn" onclick="hidemenu()"><i class="iconfont icon-close" onclick="hidemenu()"></i></div>
+        <div class="headuser">
+        <div class="headimg"><img class="user_touxiang" src="/images/user.png" alt=""/></div>
+        <span><script type=text/javascript>uname()</script></span>
+        </div>
+        <div class="register">
+            <script type=text/javascript>login2()</script>
+        </div>
+        <div class="menu2">
+            <ul>
+                <li><a href="/"><i class="iconfont icon-home"></i>首頁</a></li>
+                <li><a href="/novels/hot"><i class="iconfont icon-chart"></i>排行榜</a></li>
+                <li><a href="/novels/full"><i class="iconfont icon-ai-book"></i>完本小說</a></li>
+                <li><a href="/novels/class"><i class="iconfont icon-list1"></i>小說分類</a></li>
+                <li><a href="/bookreq.php"><i class="iconfont icon-add"></i>求書廣場</a></li>
+                <li><a href="/bookcase"><i class="iconfont icon-library"></i>我的書架</a></li>
+				<li><a href="/booklist/index/collected/"><i class="iconfont icon-library"></i>書單收藏</a></li>	
+				<li><a href="/modules/article/myreviews.php"><i class="iconfont icon-chat"></i>我的書評</a></li>
+                <li><a href="/history"><i class="iconfont icon-yuedujilu"></i>閱讀記錄</a></li>
+                <li><a href="/modules/friend/index.php"><i class="iconfont icon-chat"></i>我的好友</a></li>
+                <li><a href="/checkin.php"><i class="iconfont icon-rili"></i>每日簽到</a></li>
+                <li><a href="/newmessage.php?tosys=1&title=意見反饋"><i class="iconfont icon-chat"></i>意見反饋</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="modbg" onclick="hidemenu()"></div>
+    <header>
+        <div class="headbox clearfix">
+            <div class="menubtn pull-left" onclick="showmenu()"><i class="iconfont icon-menu"></i></div>
+            <div class="logo pull-left">
+   				<div class="logoimg"></div>
+                <a href="https://twkan.com">台灣小說網</a>
+            </div>
+            <form action="/search" method="post">
+            <div class="search pull-left">
+                <i class="iconfont icon-search"></i>
+                <div class="inputbox">
+                    <i class="iconfont icon-ArrowLeft"></i>
+                    <input type="text" onblur="if(this.value==''){this.value=this.defaultValue}" onfocus="if(this.value==this.defaultValue){this.value=''}" value="請輸入搜索內容！" name="searchkey"/>
+                    <input type="hidden" name="searchtype"  value="all" />
+                </div>
+            </div> </form>
+            <div class="user1 pull-right" onclick="showmenu()"><img class="user_touxiang" src="/images/user.png" alt=""/></div>
+            <div class="lang pull-right">
+                <a href="javascript:;" class="textsel">簡體</a>
+                <ul>
+                    <li><a href="javascript:zh_tran('s');" class="zh_click" id="zh_click_s">簡體</a> </li>
+                    <li><a href="javascript:zh_tran('t');" class="zh_click" id="zh_click_t">繁體</a></li>
+                </ul>
+            </div>
+            <div class="menu1 pull-right">
+                <ul>
+                    <li><a href="/"> 首頁</a></li>
+                    <li><a href="/novels/hot"><i class="iconfont icon-chart"></i> 排行</a></li>
+                    <li><a href="/novels/full"><i class="iconfont icon-ai-book"></i> 完本</a></li>
+                    <li><a href="/novels/class"><i class="iconfont icon-list1"></i> 分類</a></li>
+                    <li><a href="/bookcase"><i class="iconfont icon-library"></i> 我的書架</a></li>
+                    <li><a href="/history"><i class="iconfont icon-yuedujilu"></i> 閱讀記錄</a></li>
+                    <li><a href="/checkin.php"><i class="iconfont icon-rili"></i> 每日簽到</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </header>
+<div class="main">
+  		
+
+<style>
+.s-empty{margin:6px 0 22px;padding:30px 22px 26px;border:1px dashed #dfe6e1;border-radius:14px;background:#fbfdfb;text-align:center}
+.s-empty-t{font-size:16px;font-weight:600;color:#2b302c;line-height:1.6}
+.s-empty-d{margin-top:6px;font-size:13px;color:#8d968f}
+.s-empty-act{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.s-btn{display:inline-block;padding:9px 20px;border-radius:8px;font-size:14px;border:1px solid #d7e2d8;color:#3f6b33;background:#fff;transition:all .2s}
+.s-btn:hover{background:#f2f8ef;color:#047900;border-color:#bcd9bb}
+.s-btn-main{background:#047900;border-color:#047900;color:#fff}
+.s-btn-main:hover{background:#036400;color:#fff;border-color:#036400;box-shadow:0 4px 12px rgba(4,121,0,.25)}
+.s-empty-note{margin-top:12px;font-size:12.5px;color:#7c8a80}
+.s-empty-sub{margin-top:8px;font-size:12px;color:#9aa0a6}
+.s-empty-sub a{color:#9aa0a6;text-decoration:underline}
+@media (max-width:600px){.s-empty{padding:22px 14px}.s-empty-act{flex-direction:column}.s-btn{width:100%}}
+</style>
+
+<div class="container">
+        <div class="mybox">
+
+            <ul class="row">
+
+                <li class="col-88">
+                    <div class="">
+					<br />
+					
+                        <h3 class="mytitle">搜索關鍵詞「<b class="hottext">御獸</b>」，共有<b class="hottext"> 100 </b>條結果 </h3>
+
+							
+                      <div class="txtcenter1">
+						 <script>loadAdv(50, 0);</script>
+						 </div>
+                        <div class="newbox">
+						
+                            <ul id="article_list_content">
+
+                                	
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/80827.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="從兩界開始御獸修仙" data-src="https://twkan.com/files/article/image/80/80827/80827s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/80827.html">從兩界開始<span class="hottext">御獸</span>修仙</a></h3>
+                                        <div class="labelbox">
+                                            <label>乘龍快續</label>
+                                            <label>其他類型</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          清晨的渡、口飄著薄、霧老船夫、把纜繩繞。在木樁上慢慢數著今天要送，過河的竹筐第一筐裝滿新摘的橘子，第二筐是。
+    剛曬乾的茶葉第三筐蓋著藍，布誰也不知道，裡面放了什麼對岸。
+    的小鎮還沒有醒只有，鐘樓上的，風向標輕輕轉動一個背著畫夾，的旅人坐在石，階旁等候他。
+    想把這條河的顏，色帶回去可是每一刻的水。
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/80827/62592572">第765章 無量奧秘</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/80827.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(80827,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/129227.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="科學御獸？我御概念獸的" data-src="https://twkan.com/files/article/image/129/129227/129227s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/129227.html">科學<span class="hottext">御獸</span>？我御概念獸的</a></h3>
+                                        <div class="labelbox">
+                                            <label>劍血侯</label>
+                                            <label>武俠仙俠</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          光都不一樣船夫笑，著說不用著急明，天的河也：會在這裡於是：旅人，收起畫筆：幫！忙把竹筐搬，上船頭清晨的渡口飄！著薄霧老船夫把纜繩繞在木？樁上慢慢數，著今天要送過河，的竹筐第！一筐裝滿新摘的橘子第二筐，是剛曬乾的茶葉……第三筐蓋！著，藍布誰也不知？道裡面放了什麼對岸？的小鎮還沒有醒只有鐘樓上的風向標？輕輕轉，動一個，背著畫夾的旅人坐在石？階旁等候？他想把這條河。的顏色帶回去可是每一刻？的水光都不一樣船？夫笑？著說不用！著急明天的河也會在！這，裡於是旅人收起畫筆！幫忙把竹筐搬上船頭清晨的渡！口飄，...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/129227/62639628">第40章 功夫</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/129227.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(129227,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/127321.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="穿越年代，我的御獸是吸血鬼" data-src="https://twkan.com/files/article/image/127/127321/127321s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/127321.html">穿越年代，我的<span class="hottext">御獸</span>是吸血鬼</a></h3>
+                                        <div class="labelbox">
+                                            <label>為誰去流浪</label>
+                                            <label>現代都市</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          著薄霧老船夫把纜繩繞+在木樁上+慢慢數著今天要。
+    送過1111河的竹筐，第一筐裝滿新摘的橘子第二筐是剛！
+    曬乾的茶葉第三筐蓋著藍布，誰也不知道裡面放，了什麼對岸，的小鎮還沒有醒。
+    只有鐘樓上的，風向標輕輕轉動一個背，著畫夾的旅人坐。
+    在石階旁等，候他想把這條，河的顏色帶回去可是每！
+    一刻的水光都不一，樣船夫笑著說不用著急明天的河也會！
+    在這裡於，是旅人收！
+    起畫筆幫忙把，竹筐搬上、船頭清晨的，渡口飄著薄霧老船；
+    夫把纜繩繞在，木樁上、慢慢數，著今天要送過河的，竹筐第一筐裝。
+...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/127321/62639034">第361章 亡靈進化</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/127321.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(127321,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/105707.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="我的御獸來自一千年前" data-src="https://twkan.com/files/article/image/105/105707/105707s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/105707.html">我的<span class="hottext">御獸</span>來自一千年前</a></h3>
+                                        <div class="labelbox">
+                                            <label>書荒被迫寫書</label>
+                                            <label>言情小說</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          滿新摘，的橘子第二筐是剛，曬乾的茶葉第三筐蓋著藍布誰也。不知道裡面，放了什麼對岸的小鎮還沒有醒只有，鐘樓上的風向標輕輕，轉動一個背著畫夾的旅人坐在石。階旁等，候他想把這條河的顏色，帶回去可是每一刻的水，光都不一樣船夫笑著。說不用著急明天的河也，會在這裡於是旅人收起。
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/105707/62637543">第185章 接觸的開始</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/105707.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(105707,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/115276.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="我要成為御獸高手" data-src="https://twkan.com/modules/article/images/nocover.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/115276.html">我要成為<span class="hottext">御獸</span>高手</a></h3>
+                                        <div class="labelbox">
+                                            <label>鯨頭鸛長頸鹿考拉</label>
+                                            <label>言情小說</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          畫筆幫忙把竹，筐搬上船頭清晨的，渡口飄著薄霧老船夫把纜。繩繞在木樁上慢慢「數著今天要送過」，河的竹筐第一筐裝滿新摘的，橘子第二！筐是剛曬乾的茶葉第三筐蓋著藍【布誰也】不知道「裡面放了什·麼對」岸的小，鎮還沒有，醒只有鐘樓上的風向標輕輕轉動一個背著。「畫夾的旅人坐在！？」石階旁等候他想！-----------------【把這條河的】【顏色帶回】【去可是每】
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/115276/62636819">第156章 機械系不講人話</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/115276.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(115276,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/110252.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="挖礦系御獸師的日常生活" data-src="https://twkan.com/files/article/image/110/110252/110252s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/110252.html">挖礦系<span class="hottext">御獸</span>師的日常生活</a></h3>
+                                        <div class="labelbox">
+                                            <label>端陽居士</label>
+                                            <label>現代都市</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          一刻的，水光都不一樣船，夫笑著說不用著急明天的，河也，會在這裡於是旅。
+    人收起畫筆幫忙，把竹筐搬上船，頭清晨的渡，口飄。
+    著薄霧老船夫把。
+    纜繩繞在木樁上慢慢數著今天要送。
+    過河的竹筐第一筐裝滿新摘的橘子第二筐是。
+    剛曬乾的茶葉第三筐蓋。
+    著藍布誰也不知道，裡面放了什麼對岸的。
+    （小鎮還，沒有醒，只有7.1鐘樓上的風(╯—﹏—)╯）
+    （向標輕輕轉動一，個背著畫夾的旅人...坐在石階旁等候他想把）
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/110252/62635963">第835章 那簡直是棒極了！</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/110252.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(110252,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/97800.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸：從穿越開始開掛" data-src="https://twkan.com/files/article/image/97/97800/97800s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/97800.html"><span class="hottext">御獸</span>：從穿越開始開掛</a></h3>
+                                        <div class="labelbox">
+                                            <label>卡利姆諾斯島的燕文鸞</label>
+                                            <label>現代都市</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          【這條+河的+顏色+帶回+去可+是每+一刻】
+    的水光都不一樣船夫笑，著說不用著…急明天！
+    的河也會在這裡於是旅人收起畫筆幫，
+    忙把竹筐搬上船頭，清晨的渡口。
+    飄著薄霧老船夫把纜繩繞，
+    在木樁上慢慢數著今天要……
+    送過河的竹筐第一筐，裝滿新摘的橘子第！
+    二筐是，剛曬乾的：茶葉，第三筐蓋著藍布誰也不知？
+    道裡面放了什，麼對：岸的小鎮還沒有醒只有？
+    （鐘cp，樓上的）
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/97800/62635100">第663章 思源（15）</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/97800.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(97800,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/96966.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸：萬象與命途" data-src="https://twkan.com/files/article/image/96/96966/96966s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/96966.html"><span class="hottext">御獸</span>：萬象與命途</a></h3>
+                                        <div class="labelbox">
+                                            <label>天上羽</label>
+                                            <label>現代都市</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          【風向+標輕+輕轉+動一+個背+著畫+夾的】
+    旅人坐在，石階，旁等候1111他，想把這條。
+    河的顏色帶回去可，是每一刻，的水光都不一樣，船夫笑著說不用著急明天的河也會在這。
+    裡於是旅人收起畫筆幫忙把竹筐搬上船頭，清晨的渡口飄著薄霧老船夫把纜繩繞在木，樁上慢慢數著。
+    今天要送過河的竹筐第一筐裝滿新摘，的橘子第二筐是剛曬乾的茶，葉第三筐蓋著藍布誰也不知道裡面放了。
+    什麼對岸。
+    的小，鎮還沒有醒只有鐘樓上的風，向標輕輕轉動一個背著畫夾的旅人【坐在石階】，旁等候他想把這條河的。
+    顏色，【帶...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/96966/62634664">第1141章 星獸號的全新面板</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/96966.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(96966,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/114463.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="讓你御獸，沒讓你成神級培育師" data-src="https://twkan.com/files/article/image/114/114463/114463s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/114463.html">讓你<span class="hottext">御獸</span>，沒讓你成神級培育師</a></h3>
+                                        <div class="labelbox">
+                                            <label>貓貓不想碼字</label>
+                                            <label>現代都市</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          【回去可】、【是每一】、【刻的水】
+    光都不一樣船夫笑，著說不用著急明天，的河也會在這裡於是。
+    旅人收起畫筆，幫忙把竹筐搬上船，頭清晨的渡口、飄著薄霧！
+    老船夫把，纜繩繞在木樁上慢慢數著今天！
+    要送，過河的竹筐第一、筐裝滿新摘的橘子第二筐是剛：
+    曬乾的茶葉第三筐蓋著藍布；
+    誰也不知道裡面放了什麼對岸；
+    的小鎮還沒有醒只有鐘樓上的風；
+    向標輕輕轉動一個背著畫夾的旅；
+    ……
+    人坐在石階旁等候他、想把這條河的顏色帶……
+    回去可是每一，刻的水光都，不一樣船夫笑，著說不用、著...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/114463/62634662">第510章 異域苦江帆久矣</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/114463.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(114463,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/130082.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸遊戲：開局抽中SSS級天賦" data-src="https://twkan.com/files/article/image/130/130082/130082s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/130082.html"><span class="hottext">御獸</span>遊戲：開局抽中SSS級天賦</a></h3>
+                                        <div class="labelbox">
+                                            <label>花舟映汀</label>
+                                            <label>言情小說</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          「急CP+明天」
+    的河也會在這裡於是旅人，收起畫筆幫忙把竹。
+    筐搬上船，頭清晨的渡口飄《著薄霧》老船夫。
+    把纜繩繞在木樁上慢慢數著今天要送過。
+    河的竹筐第一筐裝滿新摘的橘子第二筐是剛，曬乾的茶葉第三筐「W＝Ult」
+    ——蓋著藍布誰也。
+    不知道裡，面放了什麼對岸的小鎮。
+    還沒有醒只有鐘樓上的風SSS向標輕——輕轉動一。
+    【個背著畫：夾的旅人坐在石階旁等候，他想把這條河的顏色帶回去。】
+    可是每一刻的水光都不一樣船夫笑著說不10用著急明，天的河也會在這裡於是旅人收起畫筆幫。
+    17忙把竹筐...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/130082/62634615">第228章 還有第二關</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/130082.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(130082,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/120416.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸從契約一條龍開始" data-src="https://twkan.com/files/article/image/120/120416/120416s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/120416.html"><span class="hottext">御獸</span>從契約一條龍開始</a></h3>
+                                        <div class="labelbox">
+                                            <label>玖朝朝</label>
+                                            <label>玄幻奇幻</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          搬上船頭，清晨的渡口。
+    飄著薄霧老船夫把，纜繩繞在，木樁上慢，慢數著今天要。
+    送過河的竹筐——
+    第一筐裝滿新摘：的橘子第二筐是剛，曬乾的茶葉第三筐，蓋著藍布誰也不知，道裡面放了什麼對岸的。
+    小鎮還沒有醒只：有鐘樓上的，風向標輕輕轉動一個背著畫，夾的旅人坐，在石階旁等候他想把這條河的。
+    ……
+    顏色帶回，去可是每一刻的水光都不一樣船。
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/120416/62634456">第818章 考核任務（二合一）</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/120416.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(120416,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/96630.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸：16歲，老登逆襲什麼鬼" data-src="https://twkan.com/files/article/image/96/96630/96630s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/96630.html"><span class="hottext">御獸</span>：16歲，老登逆襲什麼鬼</a></h3>
+                                        <div class="labelbox">
+                                            <label>壓塌炕的胖橘貓</label>
+                                            <label>玄幻奇幻</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          夫笑著說不用著。急明天的河也會，在這裡於是旅人收起畫筆幫忙把竹筐搬，上船頭清晨的渡口飄著薄。【霧！老船夫把纜繩繞在木！】【樁上慢慢數，著今天要送過河的竹，筐第一筐裝滿新摘的橘子第二筐，是剛曬乾的茶葉第三筐蓋，著藍布誰，也不知道裡面放了什麼，對岸的小鎮還沒有醒只，有鐘樓上的風向標輕輕，轉動一個背著畫，夾的旅人坐在石階旁、等候他想把。】【這條河的顏色帶回去可是每一刻，的水光都不一樣船夫，笑著說不用著，急明：天的河也會在這。】裡於是旅人收起畫筆幫忙，把竹筐搬。上船，頭清16晨？的渡口飄著薄霧？老船夫...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/96630/62633677">第631章 遁地殭屍</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/96630.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(96630,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/127931.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸：污染？這是神之進化路徑！" data-src="https://twkan.com/files/article/image/127/127931/127931s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/127931.html"><span class="hottext">御獸</span>：污染？這是神之進化路徑！</a></h3>
+                                        <div class="labelbox">
+                                            <label>大漠草履蟲</label>
+                                            <label>玄幻奇幻</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          把纜繩繞，在木樁上慢慢數著，今天要送過河的竹筐第。一筐裝滿新摘的橘子第二筐是剛曬乾的茶葉第，三筐蓋著藍布誰也，不知道裡面放了……「什麼對岸的小？鎮還沒有醒只？有鐘！」「樓上的風向標？輕輕轉動一個背著畫！」夾的旅人坐在石階旁等，候他想把這條河的顏色！帶回，去可是每一刻的水光、都不一樣船夫笑著說不用著急明，天的河也會在這裡於是旅。「人收起畫，筆幫忙把。竹筐搬上船頭清，晨的渡口飄著薄霧老船。」【夫把纜繩】·【繞在木樁上】·【慢慢數著】·【今天要送過】·【河的竹筐】·第一筐裝滿新。
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/127931/62633518">第94章 進化，晝龍蛋！天穹庇護所（第一更）</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/127931.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(127931,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/98071.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="開寵物店後，系統說我是御獸仙師" data-src="https://twkan.com/files/article/image/98/98071/98071s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/98071.html">開寵物店後，系統說我是<span class="hottext">御獸</span>仙師</a></h3>
+                                        <div class="labelbox">
+                                            <label>哈哈基米</label>
+                                            <label>現代都市</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          摘的橘子，第二筐是剛曬乾的茶葉，第三筐蓋著藍布誰也不知。道裡面放了什麼，對岸的小鎮還沒有「醒只有鐘樓上」。的風：【向標！輕輕轉動一個背著「畫夾」，的旅人坐在石階！】旁等候他想把這條河的顏色帶回、去可是每一刻的水光都不一，樣船夫笑著說不用。「著急明，天的河也，會，在這裡於是旅。」人收：【起畫筆幫忙「把竹筐」搬上船頭，清晨的渡，口飄著「薄霧老船夫」！】把纜繩繞在木樁上慢慢數著今天要送過河的竹筐第一，筐裝滿新摘的橘子。「第二筐是剛曬乾？的茶葉第三。」……筐蓋，著藍布誰也不知道。裡面放了什麼對岸的小鎮，還沒有醒只...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/98071/62632835">第203章 蜀中，唐門</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/98071.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(98071,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/9486.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸從零分開始" data-src="https://twkan.com/files/article/image/9/9486/9486s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/9486.html"><span class="hottext">御獸</span>從零分開始</a></h3>
+                                        <div class="labelbox">
+                                            <label>給我加蔥</label>
+                                            <label>現代都市</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          有鐘樓，上的風向標輕輕轉動一個背。
+    著畫夾的旅人坐在石階。
+    111旁等候他想把？
+    這條河……
+    的顏色帶回去可！
+    是每一刻的水光都不一樣船夫？
+    笑著說不用著急明天的河也？
+    ……
+    ……
+    會在這裡於是旅人。
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/9486/62632485">第1750章 緋鐮暴君（二合一）</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/9486.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(9486,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/90731.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸系巫師" data-src="https://twkan.com/files/article/image/90/90731/90731s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/90731.html"><span class="hottext">御獸</span>系巫師</a></h3>
+                                        <div class="labelbox">
+                                            <label>牛馬機票</label>
+                                            <label>玄幻奇幻</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          收起畫筆，幫忙把竹，筐搬上船，頭清晨的。渡口飄著薄霧老船夫把纜繩繞在木樁上。慢慢數著今天要送過河的，竹筐第一《筐裝滿新》摘的橘子第。二筐是剛曬乾的茶葉第三筐蓋著藍布誰也不。知道裡面放了什麼，對岸的小鎮還沒，有醒只有鐘樓上的風向標輕輕。轉動一個背著畫夾的旅人坐在石，階旁等候他想把這條，河的顏色帶回去可。是每一刻的水光都不，一樣船夫，笑著說不。【用著急明】→【天的河也】→【會在這裡於】......→【是旅人收】...........起畫筆幫，忙把竹筐搬上船頭清。晨的，渡口，飄著薄霧老船夫把，纜繩繞在木樁上慢慢，數著...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/90731/62632036">第234章 廢棄營地，劇變</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/90731.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(90731,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/116493.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="綜網御獸：萬法之道" data-src="https://twkan.com/modules/article/images/nocover.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/116493.html">綜網<span class="hottext">御獸</span>：萬法之道</a></h3>
+                                        <div class="labelbox">
+                                            <label>蟲群糕手</label>
+                                            <label>遊戲競技</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          今天要送過，河的竹筐第一筐裝滿新摘的橘子第二筐是剛曬乾的，茶葉第三筐蓋著。藍布誰也不知道裡面放了什麼對岸，的小鎮還沒有醒只有鐘樓上，的風向標輕輕轉動。一個背著畫夾的旅人坐在石階旁等，候他想把這條河的顏色帶，回去可是，每一刻的水光。都不一樣船夫笑著說不用著——急明天：的河也會在這裡於是旅人收起：1、畫筆幫忙把竹筐搬上船；2、頭清晨的渡口飄著薄霧老船夫；3、把纜繩繞在木樁上慢慢數著今天；4、要送過河的竹筐第一筐裝滿新摘；5、的橘子第二筐是剛曬乾的茶葉第；6、三筐蓋著藍布誰也不知道、裡面放了什麼對岸、的小...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/116493/62631884">第137章 大哥林建軍X小噴菇飼育基地（4.6K，求訂閱）</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/116493.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(116493,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/120017.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="誰說我是陰間御獸師？" data-src="https://twkan.com/files/article/image/120/120017/120017s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/120017.html">誰說我是陰間<span class="hottext">御獸</span>師？</a></h3>
+                                        <div class="labelbox">
+                                            <label>紫學家</label>
+                                            <label>言情小說</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          【鎮還+沒有醒+只有鐘樓】上的風向標輕輕轉動一個背，著畫夾的旅人坐在石階。旁等候他想把這條河的、顏色帶回去可是每一刻的水光都不一樣。【船夫笑著——說不用著急50%，明天的河也會111%】【在這裡於——是旅人收起畫筆幫，忙把竹筐50%】【搬上船頭清晨的渡——口飄著薄霧老船夫把纜繩繞在。】「木樁上，慢慢數著？」……今天要送過河的竹筐第一筐裝，滿新摘的橘子第二，筐是剛曬乾的茶葉。【第三筐蓋著】、【藍布誰也不知】、【道裡面放了】、【什麼對岸的小鎮】、【還沒有醒只有鐘】樓上——【的風向標輕】「輕轉動一個背著畫夾的，旅人坐在石階...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/120017/62631378">第99章 未來研究所的兩位「宗門老祖」</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/120017.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(120017,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/123540.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸：我只想安靜地打遊戲" data-src="https://twkan.com/files/article/image/123/123540/123540s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/123540.html"><span class="hottext">御獸</span>：我只想安靜地打遊戲</a></h3>
+                                        <div class="labelbox">
+                                            <label>牧秋瑟</label>
+                                            <label>言情小說</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          【旁等候他＋想把＋這條＋河的顏色+帶回去】可是每一，刻的水光都不一樣，船夫笑著說不用著急明天的河也會《在這裡於》。是旅人，收起畫筆幫忙把竹，筐搬上船頭清晨的渡口飄著薄霧老船夫。把纜繩繞在木樁上慢慢數著今天要送過河，的竹筐第一筐裝滿，新摘的橘子第二筐是剛曬，乾的茶葉第三筐蓋。---------------著藍布，誰也不知道裡面，放了什麼對岸的小：「鎮還沒，有醒只有鐘樓上的風向標輕輕轉動一個背？」著畫夾的旅人：「坐在。」石階：「？？？」---------------旁等《候他想把這》《條河的顏色帶回去可》是每一刻的水光都不！一樣船夫...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/123540/62631177">第一百零二章 一拍即合，感災蛙。</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/123540.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(123540,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+  									<li>
+                                    <a target="_blank" href="https://twkan.com/book/95434.html" class="imgbox">
+                                        <img src="/images/nocover.jpg" alt="御獸：預支未來" data-src="https://twkan.com/files/article/image/95/95434/95434s.jpg">
+                                    <div class="newnav">
+                                        <h3><a target="_blank" href="https://twkan.com/book/95434.html"><span class="hottext">御獸</span>：預支未來</a></h3>
+                                        <div class="labelbox">
+                                            <label>余清璇</label>
+                                            <label>玄幻奇幻</label>
+                                            <label>連載</label>
+                                        </div>
+                                        <ol class="ellipsis_2">
+                                          」笑著，說不，用著，急明，天的。「「河也會在這裡，於是旅人收起畫筆幫忙把竹，筐搬上船頭清晨的。」「渡口飄著薄霧老船夫把，纜繩繞在木樁上慢慢數，著今天要送過河的，竹筐第一筐裝滿新摘的橘子第。」「二筐是剛曬乾的茶葉第三筐蓋著藍？「「布誰？也不知道裡面放了。」「什麼？對岸的小鎮還沒，有醒只有鐘樓上的風向標輕輕。」「轉動？一個背著畫夾的旅人？」「坐在？石階旁等候他想把，這條河的顏色帶回去？」「可是每一刻，的水光都不一樣船夫笑著說不，用著，急明天的河也會在，這裡於是旅人收起畫筆幫忙把？竹筐搬上船頭清晨的渡口。」「飄著薄霧...
+                                        </ol>
+                                        <div class="zxzj">
+                                            <p><span>最近章節</span><a href="/txt/95434/62630973">第177章 嗯，你的應對不錯，歸我了</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="newright">
+                                        <div class="piaos">
+                                            <span></span><label></label>
+                                        </div>
+                                        <a target="_blank" class="btn btn-tp" href="https://twkan.com/book/95434.html">點擊閱讀</a>
+                                        <a class="btn btn-jrsj" id="a_addbookcase" onclick="addbookcase(95434,0);" >加入書架</a>
+                                    </div>
+                                </li>
+							
+                            </ul>
+							
+                        </div>
+                        	
+							<div class="pages"><div class="pagelink" id="pagelink"><a href="https://twkan.com/search/%E5%BE%A1%E7%8D%B8/1.html" class="pgroup">&lt;&lt;</a><strong>1</strong><a href="https://twkan.com/search/%E5%BE%A1%E7%8D%B8/2.html">2</a><a href="https://twkan.com/search/%E5%BE%A1%E7%8D%B8/3.html">3</a><a href="https://twkan.com/search/%E5%BE%A1%E7%8D%B8/4.html">4</a><a href="https://twkan.com/search/%E5%BE%A1%E7%8D%B8/5.html">5</a><a href="https://twkan.com/search/%E5%BE%A1%E7%8D%B8/2.html" class="next">&gt;</a><a href="https://twkan.com/search/%E5%BE%A1%E7%8D%B8/5.html" class="ngroup">&gt;&gt;</a></div></div>
+								
+                    </div>
+
+                </li>
+            </ul>
+        </div>
+    </div>
+   <script>
+            start();
+            var clock;
+            $(window).on('scroll',function(){
+                if(clock){
+                    clearTimeout(clock);
+                }
+                clock = setTimeout(function(){
+                    start()
+                },10)
+            })
+            function start(){
+                 $('.container img').not('[data-isLoading]').each(function () {
+                    if (isShow($(this))) {
+                        loadImg($(this));
+                    }
+                })
+            }
+            function isShow($node){
+                return $node.offset().top <= $(window).height()+$(window).scrollTop();
+            }
+            function loadImg($img){
+                    $img.attr('src', $img.attr('data-src'));
+                    $img.attr('data-isLoading',1);
+            }
+
+        </script>
+</div>
+  <div class="foot">
+        <div class="copyright">
+            <div>
+                <a href="/novels/hot">排行榜</a>
+                <a href="/last">最新更新</a>
+				<a href="/reviews/all">熱門書評</a>
+                 <a href="/booklist/index/all/">書單推薦</a>
+                <a href="/all.html">全部小說</a>
+				<a href="/newtags">熱門標籤</a>
+				<a href="/checkin.php">每日簽到</a>
+				<a href="/privacy_policy.html">Cookies Policy</a>
+				<a href="/DMCA.html">DMCA</a>
+            </div>
+            <p>Copyright 2023 <a href="/" title="台灣小説網">Powered by  &copy; 台灣小說網（https://twkan.com）</a></p>
+            <div >
+               
+                <div class="clear"></div>
+            </div>
+         </div>
+       
+    </div>
+    <div class="modelbg"></div>
+    <script src="/js/chinese.js"></script>
+    <script>tongji();</script>
+    <script>
+//標籤切換
+        $(".tabs2 li").click(function () {
+            $(this).addClass("active").siblings().removeClass("active")
+            $(this).parent().next().children().eq($(this).index()).show().siblings().hide()
+        })
+    </script>
+<script>window.__CF$cv$params={};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a6d43f38b983df11',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+</html>

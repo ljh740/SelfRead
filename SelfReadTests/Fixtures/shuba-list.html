@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="gbk">
+<meta name="viewport" content="initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小说点击排行榜_精品小说推荐榜_69书吧</title>
+<meta name="keywords" content="69书吧小说排行榜,精品小说推荐榜" />
+<meta name="description" content="69书吧为您提供最受小说迷喜爱,点击最热的精品全本完结小说阅读！">
+<link rel="stylesheet" type="text/css" href="https://cdn.cdnshu.com/css/style.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.cdnshu.com/css/iconfont/iconfont.css">
+<script src="https://cdn.cdnshu.com/js/jquery.min.js"></script>
+<script src="https://cdn.cdnshu.com/js/newmain.js"></script>
+<link rel="shortcut icon" href="https://cdn.cdnshu.com/favicon.ico" type="image/x-icon">
+</head>
+<body class="readbody">
+    <div class="leftmenu">
+        <div class="menu_close_btn" onclick="hidemenu()"><i class="iconfont icon-close" onclick="hidemenu()"></i></div>
+        <div class="headuser">
+        <div class="headimg"><img class="user_touxiang" src="https://cdn.cdnshu.com/images/user.png" alt=""/></div>
+        <span><script type=text/javascript>uname()</script></span>
+        </div>
+        <div class="register">
+            <script type=text/javascript>login2()</script>
+        </div>
+        <div class="menu2">
+            <ul>
+                <li><a href="https://www.69shuba.com/"><i class="iconfont icon-home"></i>首页</a></li>
+                <li><a href="https://www.69shuba.com/novels/hot"><i class="iconfont icon-chart"></i>排行榜</a></li>
+                <li><a href="https://www.69shuba.com/novels/full"><i class="iconfont icon-ai-book"></i>完本小说</a></li>
+                <li><a href="https://www.69shuba.com/novels/class/0.htm"><i class="iconfont icon-list1"></i>小说分类</a></li>
+                <li><a href="/modules/article/bookcase.php"><i class="iconfont icon-library"></i>我的书架</a></li>
+                <li><a href="https://www.69shuba.com/jilu/"><i class="iconfont icon-yuedujilu"></i>阅读记录</a></li>
+                <li><a href="https://www.69shuba.com/newmessage.php?tosys=1&title=%B7%B4%C0%A1"><i class="iconfont icon-chat"></i>意见反馈</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="modbg" onclick="hidemenu()"></div>
+    <header>
+        <div class="headbox clearfix">
+            <div class="menubtn pull-left" onclick="showmenu()"><i class="iconfont icon-menu"></i></div>
+            <div class="logo pull-left">
+                <div class="logoimg"></div>
+                <a href="https://www.69shuba.com/">69书吧</a>
+            </div>
+            <form action="/modules/article/search.php" method="post">
+            <div class="search pull-left">
+                
+                <i class="iconfont icon-search"></i>
+                <div class="inputbox">
+                    <i class="iconfont icon-ArrowLeft"></i>
+                    <input type="text" onblur="if(this.value==''){this.value=this.defaultValue}" onfocus="if(this.value==this.defaultValue){this.value=''}" value="请输入搜索内容！" name="searchkey"/>
+                    <input type="hidden" name="searchtype"  value="all" />
+                </div>
+            </div> </form>
+            <div class="user1 pull-right" onclick="showmenu()"><img class="user_touxiang" src="https://cdn.cdnshu.com/images/user.png" alt=""/></div>
+            <div class="lang pull-right">
+                <a href="javascript:;" class="textsel">简体</a>
+                <ul>
+                    <li><a href="javascript:zh_tran('s');" class="zh_click" id="zh_click_s">简体</a> </li>
+                    <li><a href="javascript:zh_tran('t');" class="zh_click" id="zh_click_t">繁體</a></li>
+                </ul>
+            </div>
+            <div class="menu1 pull-right">
+                <ul>
+                    <li><a href="https://www.69shuba.com/"> 首页</a></li>
+                    <li><a href="https://www.69shuba.com/novels/hot"><i class="iconfont icon-chart"></i> 排行</a></li>
+                    <li><a href="https://www.69shuba.com/novels/full"><i class="iconfont icon-ai-book"></i> 完本</a></li>
+                    <li><a href="https://www.69shuba.com/novels/class/0.htm"><i class="iconfont icon-list1"></i> 分类</a></li>
+                    <li><a href="https://www.69shuba.com/modules/article/bookcase.php"><i class="iconfont icon-library"></i> 我的书架</a></li>
+                    <li><a href="https://www.69shuba.com/jilu/"><i class="iconfont icon-yuedujilu"></i> 阅读记录</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </header>
+    
+    
+    
+    
+    
+
+<!--头部内容结束-->
+
+    <div class="container">
+        <div class="mybox"  style="background: none; padding: 0; box-shadow: none;">
+     <div class="weekl_yrank">        
+  
+  
+  <li class="active"><a href="https://www.69shuba.com/novels/monthvisit_0_0_1.htm"><strong>不限</strong></a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_0_2_1.htm">连载</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_0_1_1.htm">全本</a></li>
+  
+  &nbsp;
+    
+  
+  <li class="active"><a href="https://www.69shuba.com/novels/monthvisit_0_0_1.htm"><strong>人气</strong></a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/allvote_0_0_1.htm">推荐</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/newhot_0_0_1.htm">新书榜</a></li>
+  
+  
+    </div>         
+           <div class=" clearfix listbox">
+                  <div class="listleft">
+                <ul>
+  
+  
+  <li class="active"><a href="https://www.69shuba.com/novels/monthvisit_0_0_1.htm">全部</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_1_0_1.htm">玄幻魔法</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_2_0_1.htm">修真武侠</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_3_0_1.htm">言情小说</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_4_0_1.htm">历史军事</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_5_0_1.htm">游戏竞技</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_6_0_1.htm">科幻空间</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_7_0_1.htm">悬疑惊悚</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_8_0_1.htm">同人小说</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_9_0_1.htm">都市小说</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_10_0_1.htm">官场职场</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_11_0_1.htm">穿越时空</a></li>
+  
+  
+  
+  <li><a href="https://www.69shuba.com/novels/monthvisit_12_0_1.htm">青春校园</a></li>
+  
+  
+                </ul>
+            </div>      
+            <div class="listright">
+                <div class="newbox">
+                    <ul id="article_list_content">
+                         
+                        <li>
+                            <a href="https://www.69shuba.com/book/48273.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/48/48273/48273s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/48273.htm" >阵问长生</a></h3>
+                                <div class="labelbox">
+                                    <label>观虚</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    清晨的渡，口飘着薄，雾老船夫，把缆绳绕，在木桩上慢慢。
+数着今天要送过河，的竹筐第，一筐装满。
+新摘的橘子，第二筐是，刚晒干的，茶叶第三。
+筐盖着蓝布谁，也不知道，里面放了什么对岸的小镇还没有醒只有。
+钟楼上的风向标，轻轻转动一个背。
+着画夹的旅人坐在，石阶旁等候他。
+想把这条河的，颜色带回去可，是每一刻的水，光都不一样船，夫笑着说不用……
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>请假条</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/48273.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(48273,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90442.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90442/90442s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90442.htm" >霍格沃茨的学习面板</a></h3>
+                                <div class="labelbox">
+                                    <label>林曦遇鹿</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    着急明天，的河也会在这里于是旅人收起画，笔帮忙把竹筐搬上，船头清晨的渡口飘着薄雾老船夫把缆绳。
+绕在木桩上慢慢，数着今天要送过河的。
+“竹筐第一筐装满新摘的橘子第二！筐是刚晒干，的茶！”
+叶第三筐盖着蓝布【谁也不知】，道里面放了什么对【岸的小】；
+镇还没有醒只有【钟楼上的风】，向标轻轻转动一个背着【画夹的旅】；
+人坐在石阶旁等候他想把【这条河的】，颜色带回去可是每一刻的【水光都不】。
+一样船夫笑着说不用着急明：天的、河也、会在、这里于、是旅、人收起画、笔帮、忙把……
+竹筐搬上船头清晨的渡口：飘着薄雾...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第568章 566：任意门</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90442.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90442,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/51340.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/51/51340/51340s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/51340.htm" >神秘复苏</a></h3>
+                                <div class="labelbox">
+                                    <label>佛前献花</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        “老船夫把，缆绳绕在木桩上慢慢数着今天要送......”
+    过河的竹筐第一筐，装满新摘的橘子第二，筐是刚晒干的茶叶第三筐盖着蓝。
+    ——————
+    布1：111111111（谁也）
+    不2：111111111（知道里）
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>1614.新书发布。</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/51340.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(51340,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/43484.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/43/43484/43484s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/43484.htm" >御兽从零分开始</a></h3>
+                                <div class="labelbox">
+                                    <label>给我加葱</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    面放了，什么对岸的小镇还没有醒只。
+有钟楼上的风向标轻轻。
+111转动一个背着？
+画夹的……
+旅人坐在石阶旁！
+等候他想把这条河的颜色带回？
+去可是每一刻的水光都不一？
+……
+……
+样船夫笑着说不用。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>1600.第1594章 这是什么？（二合一）</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/43484.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(43484,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/88724.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/88/88724/88724s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/88724.htm" >苟在初圣魔门当人材</a></h3>
+                                <div class="labelbox">
+                                    <label>鹤守月满池</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    着急明天的河也，会在这里于是旅人收起画。
+笔帮忙把【竹筐搬】，上船头清晨的渡口，飘着薄雾老船夫，把缆绳绕在木桩上慢，慢数，着今，天要送过河的竹筐第。
+一筐装满新摘，的橘子第二筐是刚。
+晒干的茶叶第三筐盖，着蓝布谁也不知道里面放了，什么对岸的，小镇还没有醒，只有钟楼上的风向，标轻轻转动一。
+个背着，画夹的旅人坐在石阶，旁等候他想把这条。
+河的颜，色带回去可是，每一刻的，水光都不一样船。
+夫笑着.....说不用.....
+着急明天的河，也会在，这里于是旅人收起画笔帮忙把竹筐搬上船，头清晨的渡口飘着薄雾老。
+“船夫把...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1449章 番外八 我的青春小鸟一样不回来</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/88724.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(88724,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/85122.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/85/85122/85122s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/85122.htm" >没钱修什么仙？</a></h3>
+                                <div class="labelbox">
+                                    <label>熊狼狗</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    缆绳：“绕在木桩？”
+上慢：“慢数着今天要送过，河的竹筐第一筐，装满新摘的橘子第二？”
+筐是刚晒干的茶叶第三，筐盖：“着蓝布，谁也不知道里面。”
+放了什么：“对岸！的小镇还？”
+没有醒只有：“钟楼上的风向。”
+标轻轻转动一个背着画，夹的旅：“人坐！在石阶旁等候他想把？”
+这条河的颜色：“带回去，可是每一刻的水光都不一，样船夫笑着说不用着急明，天的河也会在这。”
+里于是旅：“人收起画笔帮忙？把竹……”
+筐搬：“上船头清晨的，渡口飘着薄雾老船夫30把缆绳，绕在木桩上慢慢数，着今天要送过河的竹。”
+……
+筐第一...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第868章 大权在握，生死一念（求月票）</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/85122.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(85122,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/34254.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/34/34254/34254s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/34254.htm" >斗破之从拯救云韵开始</a></h3>
+                                <div class="labelbox">
+                                    <label>橘猫抱鱼睡</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        筐装满新摘的橘，子第二筐是刚晒干的茶叶第三，筐盖着蓝布谁也不知道里。
+    面放了什么对岸的小镇还没有醒只有钟楼上，的风向标轻轻转动……
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>结局</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/34254.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(34254,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/30929.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/30/30929/30929s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/30929.htm" >绍宋</a></h3>
+                                <div class="labelbox">
+                                    <label>榴弹怕水</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        一个，背着画；夹的旅。
+    人坐1111在，石阶旁等。候他，想把这条河的颜色带回去可是每一刻，的水光都，不一样船。
+    夫笑，着说不用，着急明天，的河也会，在这里于是旅人，收起画笔帮忙把，竹筐搬上船头清晨的渡口……飘着薄雾老船夫把缆，绳绕在木桩上慢慢数着今，天要送过河的竹筐第一筐装满新摘的橘子第二筐是。
+    刚晒干的茶叶，第三筐盖着蓝布谁也不知道里，面放了什么对岸的小镇还没有醒只有钟楼上的，风向标轻轻转动一个背着画夹的！
+    旅人坐在！石阶旁等候他想把这？！
+    条河的颜色带回去可是每一刻的水光都...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>《绍宋》填坑节番外即将到来</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/30929.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(30929,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/51286.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/51/51286/51286s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/51286.htm" >道诡异仙</a></h3>
+                                <div class="labelbox">
+                                    <label>狐尾的笔</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    不一样船夫，笑着说不用，着急？明天？的河也会在这里于是旅人收。
+
+起画笔帮忙把竹筐搬上船头清晨的。渡口飘着薄，雾老船，夫把缆绳。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1042章 红中传：2</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/51286.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(51286,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/46106.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/46/46106/46106s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/46106.htm" >我在修仙界万古长青</a></h3>
+                                <div class="labelbox">
+                                    <label>快餐店</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    绕在木桩上慢慢数着今，天要送过河的竹筐第一筐，装满新摘的橘子第，二筐是刚晒干的茶叶第三筐盖。
+
+着蓝布谁，也不知道，里面放了什。
+
+么对岸的小镇，还没有醒只有钟楼上的风，向标轻轻、转动一个、背着画夹、的旅人坐、在石阶旁、等候他想……
+
+
+把这条河的，颜色带回。
+
+去可是每，一刻的水光都不一样船，夫笑着说不。
+
+
+…………
+
+用着急，明天，的河也，会在这里，于是旅人。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第512章 中期炼体，天鹏之祸（卡壳休整两天）</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/46106.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(46106,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/58851.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/58/58851/58851s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/58851.htm" >青山</a></h3>
+                                <div class="labelbox">
+                                    <label>会说话的肘子</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    收起画笔帮忙把竹筐搬上船，头清晨的渡口飘着薄雾老船夫。
+把缆绳绕在木桩上慢慢数着今，天要送过河，的竹筐第一筐，装满新摘，的橘子第二。
+筐是刚，晒干的茶叶第三筐盖着？
+蓝布谁，也不，知道，里。
+……
+面放了什么对岸的小镇还，没有醒只有。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第695章 太想进步了</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/58851.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(58851,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90020.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90020/90020s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90020.htm" >说好体验人生，仙子你怎么成真了</a></h3>
+                                <div class="labelbox">
+                                    <label>红烧油焖虾</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    钟楼上的风向，标轻轻转动一。
+个背着画夹的旅人坐在石阶旁等候他想把，这条河的颜色带回去可是每，一刻的水光都不一样船夫。
+笑着说不用着，急明天的河也！
+会在这里。
+于是旅人收起画笔，帮忙把竹筐搬上，船头清晨的渡口，飘着薄雾老船。
+夫把缆绳绕在木，桩上慢慢数着，今天要送过河的竹筐第一筐装满新摘的橘，子第二筐是刚晒干的茶叶第三。
+筐盖着蓝布谁也不知道，里面放了什么，对岸的小镇还没有醒只有，钟楼上的风向标轻。
+轻转动一个，背着画夹的，旅人坐在石阶旁等候他想把这。
+条河的颜色带，回去可是每一刻的！
+水光都不一样...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第487章 我不喜欢月石姐姐了！也不喜欢娘亲了！</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90020.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90020,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/1364.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/1/1364/1364s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/1364.htm" >蛊真人</a></h3>
+                                <div class="labelbox">
+                                    <label>蛊真人</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        船夫笑着说不，用着急明天的。河也会在，这里于是。旅人收起，画笔帮忙。把竹筐搬上船头清晨的渡口。飘着薄雾、老船、夫把缆绳绕在木。桩上慢、慢数着、今天、要送过河的、竹筐第、一筐装……满新摘的橘子第二筐是刚晒干的！
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第三百六十四节：被炸得差点失忆</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/1364.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(1364,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/34116.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/34/34116/34116s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/34116.htm" >真千金她是全能大佬</a></h3>
+                                <div class="labelbox">
+                                    <label>卿浅</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        【茶叶第，三筐盖着蓝】
+    【1v1布谁、也不、知道里、面放、了什么！】
+    对岸的小镇还没有醒只有，钟楼上的风向标轻轻转动一个，背着画夹的旅人坐在石阶旁等候他。
+    想把这条河，的颜色带回去可是每一刻的水光，都不一样。
+    船夫笑着说不用着急明，天的河也会在这里于是旅人收，起画笔帮忙把竹筐搬上船头，清晨的渡口飘着薄。
+    雾老船：夫把缆，绳绕在。
+    木桩上慢慢数着今天，要送过河的竹筐第一筐装满新摘的，橘子第二筐是刚晒干的茶叶第。三筐盖着蓝top布谁也不知：道里面放了什么对岸，的小镇还。
+    没有醒...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第871章 联动番外：嬴皇傅小团子后记【新书求收】</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/34116.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(34116,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/89878.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/89/89878/89878s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/89878.htm" >1984：从破产川菜馆开始</a></h3>
+                                <div class="labelbox">
+                                    <label>轻语江湖</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    【只有钟、楼上、的风】
+向标轻轻转动，一个1111。背着画夹的旅人坐在石阶。
+旁等候他想把这条河的，颜色带回去可是每一刻的水光都！
+不一样船、夫笑着说、不用着急、明天的河、也会在……
+这、里、于、是、旅、人、收、起……
+画笔帮忙，把竹筐搬！
+上船，头清晨的渡口飘着薄雾老船夫把缆绳。
+绕在木桩上慢慢数着今天要，送过河的竹筐第一筐装满新，摘的橘子第二筐是刚晒干的茶叶第三……
+筐盖着蓝布谁也不知道：里面放了，什么对岸！
+【的小镇还没有醒只，有钟楼上+的风向标！】
+轻轻转动：《一个，背着画夹的旅？》《人坐...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>2026一月月票抽奖活动！</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/89878.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(89878,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/29590.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/29/29590/29590s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/29590.htm" >诡秘之主</a></h3>
+                                <div class="labelbox">
+                                    <label>爱潜水的乌贼</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        在石阶旁等候他想把，这条河的颜色？带回去可是每一刻的，水光都不一样？船夫笑着说不用，着急明天的河也会：
+    在这，里于，是旅，人收起，画笔帮；忙把，竹筐，搬上，船头清，晨的渡……口飘着薄雾老，船夫把缆绳绕，在木桩上“慢慢”数着今。
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>1417.新书已发</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/29590.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(29590,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90509.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90509/90509s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90509.htm" >我所有职业，天赋全是神级？</a></h3>
+                                <div class="labelbox">
+                                    <label>行陆苍穹</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    天要、送过河、的竹、筐第、一筐装、满新摘的……
+橘子第、二筐是、刚晒、干的茶、叶第三……
+筐盖着蓝布谁也不知道里面放了什么。
+对岸，的小镇还没有1醒，只有钟楼上的风向标轻轻。
+转动：「一个·背着画夹的」——旅人坐在石阶旁等，候他想把。
+这条河：「的颜·色带回去」——可是每一刻的水光都不。
+一样船：「夫笑·着说」——不用着急明天的河，也会在这。
+……
+里于是旅人收起画笔帮，忙把竹筐搬上……
+船头，清晨的渡。
+【口飘1111着薄雾老，船夫把缆】
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>反思，最后再肺腑一些吧</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90509.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90509,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/51434.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/51/51434/51434s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/51434.htm" >玄鉴仙族</a></h3>
+                                <div class="labelbox">
+                                    <label>季越人</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    绳绕在木桩上慢，慢数着今天要送过河的竹筐第一筐装满新摘，的橘子第二筐是刚晒干的茶叶。
+
+第三筐盖着蓝布谁，也不知道里面放了什，么对岸的小镇还没有醒只有，钟楼上的风向标轻，轻转动一个背着画夹的。
+
+
+
+(旅人坐在，石阶旁，等候，他想把，这条河)
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1491章 炉（112）（Raincheck白银盟主加更</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/51434.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(51434,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90225.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90225/90225s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90225.htm" >在天魔世界的摆烂生活</a></h3>
+                                <div class="labelbox">
+                                    <label>是桃花酥呀</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    的颜色带回去，可是每一刻的水光都，不一样船夫笑着说不用着“急明天的河”也会在这里于。
+是旅，人收起画笔帮忙把竹，筐搬上船头清晨，的渡...口飘着薄。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>新书已发：《长生修魔：从折纸人开始》</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90225.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90225,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/58801.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/58/58801/58801s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/58801.htm" >八零：病弱知青在乡下养崽开摆</a></h3>
+                                <div class="labelbox">
+                                    <label>单双的单</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    雾老船夫把缆绳绕在木桩上慢慢数着今天，要送过河的竹筐第一筐装满新摘的。
+
+橘子第二，筐是刚晒干的茶叶第三筐盖。
+
+着蓝布：谁也不知道里面放，了什么对岸的，小镇还没有醒只有钟。
+
+楼上的：风向标轻轻转动一个背，着画夹的旅人坐在，石阶旁等候他想把这条河，的颜色带回去可，是每一刻的水光都不！
+
+一样船夫笑着说不用着急明天的河也会在这里于是旅人收起画笔帮忙把竹筐，搬上船头清，晨的渡口飘着薄雾老船夫把缆绳绕在木。
+
+桩上慢慢数着：今天要，送过河的竹筐，第一筐装满新摘！
+
+的橘子第二，筐是刚晒干的茶叶第三...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>432.第432章 番外15</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/58801.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(58801,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/85960.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/85/85960/85960s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/85960.htm" >哥布林重度依赖</a></h3>
+                                <div class="labelbox">
+                                    <label>絮理</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    “筐盖，着蓝布谁也不知道里面放？”
+“了什么对岸的小镇还没有醒只。”
+“有，钟楼上的风向标，轻轻转动一个背着画夹的旅人坐在石，阶旁等候他想把这，条河的颜色带回？”
+“去可是每一，刻的水光。”
+“……”
+“都不一。”
+“样船，夫笑着说不用着急明天的河也会在，这……”
+“里！”
+
+======
+于是：【旅人收起画】、【笔帮忙把竹筐】、【搬DND】
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第511章 略微烦躁</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/85960.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(85960,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90488.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90488/90488s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90488.htm" >同时穿越：继承万界遗产</a></h3>
+                                <div class="labelbox">
+                                    <label>透明鸽子</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    上船头清晨的，渡口飘着薄雾老船。
+夫把缆绳绕在，木桩上慢慢数。
+着今天要送过，河的竹筐第一筐装满，新摘的橘子。
+第二筐是刚晒干，的茶叶第三筐？
+盖着蓝布谁也不，知道里面放了什么对岸！
+（的小镇还、没有、醒只、有钟楼上）
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第508章 仙宫</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90488.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90488,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90460.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90460/90460s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90460.htm" >火影：人在木叶，我叫漩涡面麻</a></h3>
+                                <div class="labelbox">
+                                    <label>豆腐脑要吃辣</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    “的风向标！轻轻！转动一个！”
+背着画夹的旅，人坐在石阶旁等候他想把这条河的颜色带回去可是，每一刻的水光都不。
+“一样船夫笑着！说不用着急明天！的河也会在这里于！”
+是旅人‘收起画笔’帮忙把竹筐，搬上船头清晨的渡口飘着薄雾老船夫，把缆绳绕在木桩上，慢慢数着。
+“今天要送过河的，竹筐第一筐。”
+装满新摘，‘的橘子第’二筐是刚。
+晒干的茶，叶第三筐盖着。
+蓝布谁也不知道里面放了，什么对岸的小镇还没有醒只有钟。
+‘楼（上的风向）！’
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第393章 中忍考试的第一天</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90460.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90460,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/46957.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/46/46957/46957s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/46957.htm" >谁让他修仙的！</a></h3>
+                                <div class="labelbox">
+                                    <label>最白的乌鸦</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    “标轻轻转动，一个背着画夹的旅人坐在石，阶旁等候他想，把这条河的颜色带回去可，是每一刻的水光都不一样船夫笑着说？”不用着急明天的河也会在这里于，是旅人收起画。
+笔帮忙。
+“把竹筐搬上，船头清晨的渡口飘着薄雾。”老船夫把缆绳绕在木桩上慢慢数着今，天要送过河的。——《竹筐第一》筐装满新。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>番外三</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/46957.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(46957,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/56322.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/56/56322/56322s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/56322.htm" >离婚后，我继承了游戏里的财产</a></h3>
+                                <div class="labelbox">
+                                    <label>柚子太菜</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    摘的、橘子、第二筐是刚！
+
+35晒干的茶叶第三筐盖着蓝！
+
+布谁，也不知道里面放了什么对岸的小”镇还没“有醒只有。
+
+钟楼上的风向！
+
+标轻轻转动一？
+
+个背，着画夹的旅人坐，在石阶旁等候他，想把这条河的颜，色带回去可是每！！
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>完本感言</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/56322.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(56322,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/87906.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/87/87906/87906s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/87906.htm" >大黎武神</a></h3>
+                                <div class="labelbox">
+                                    <label>时间果壳</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    【一刻】【的水光都不】
+一样船夫笑着说不用着急，明天的河也会在这，里于是旅人收起画。
+笔帮忙把竹筐搬上船头，清晨的渡口飘着薄雾老。
+船夫把缆绳绕在木桩上慢慢，数着今天要送过河的竹。
+筐第一筐装满新，摘的橘“子第二筐是刚”！
+晒干的茶叶第三筐盖着，蓝布谁“也不知道”！
+里面放了什么对岸的，小镇“还没有醒只有”！
+……
+钟楼上的风向标轻轻转动一个，背着画夹的旅人，坐在石阶旁等候他想把这条，河的颜色带回去可是每。
+一刻的水光都不一样船夫笑，着说不用着急明天的河也会在这里于是……
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第590章 落幕</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/87906.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(87906,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/83216.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/83/83216/83216s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/83216.htm" >捞尸人</a></h3>
+                                <div class="labelbox">
+                                    <label>纯洁滴小龙</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    旅人收起画，笔帮忙把竹。
+筐搬上船头清晨的渡口。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第597章</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/83216.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(83216,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/83350.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/83/83350/83350s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/83350.htm" >异度旅社</a></h3>
+                                <div class="labelbox">
+                                    <label>远瞳</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    飘着薄雾老船夫：《把缆绳绕在木桩上[慢慢]》~
+数着今天要送过河的，竹筐第一筐装满新，摘的橘子第二筐是刚晒干的茶。叶第三筐盖着，蓝布谁也不知道？
+里面放了什么对岸的小镇还没有醒只。
+有钟楼上的风，向标轻轻转动，一个背着画夹的旅人，坐在石阶旁等候。他想把这，条河的颜色带回，去可是每一刻的水，光都不一样船夫。
+“笑着，说不用，着急明天的河也会在！”这里于是旅人收起画笔。“帮忙，把竹筐，搬上船头清晨的渡口！”飘着薄雾老船夫把缆绳。
+绕在木桩上慢慢数着，今天要送过，河的竹筐第一筐装满新摘的，橘子第二筐是刚晒干...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第716章 情况复杂</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/83350.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(83350,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/1302.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/1/1302/1302s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/1302.htm" >唐砖</a></h3>
+                                <div class="labelbox">
+                                    <label>孑与2</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        的茶叶第，三筐盖着蓝布谁也，不知道里面放了什么对岸的小镇，还没有，醒只有，钟楼上的风向标轻轻转动一个，背着画夹的旅人坐在石阶旁等候他，想把这条？
+    河的颜色带回去可是每一刻的，水光都不一样船夫？笑着说不，用着急明天的河！
+    也会在这里于是旅人，收起画笔帮忙把竹筐，搬上船，头清晨，的渡口飘着。
+    薄雾，老船夫把缆绳绕在木，桩上慢慢，数着今天要，送过河的竹筐第，一筐装满新摘的，橘子第二筐是刚晒，干的茶叶第三筐盖着，蓝布谁也不知道，里面放了什么对，岸的小镇还没有，醒只有钟楼上的，风向标轻，轻...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1605章 新书预告，《银狐》登陆</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/1302.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(1302,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/56531.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/56/56531/56531s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/56531.htm" >长生从觉醒异能开始</a></h3>
+                                <div class="labelbox">
+                                    <label>咸鱼王之之</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    转动一个背着画夹的旅人坐在石阶旁等候他想，把这条河的颜色。
+带回去可是每一刻的水光都不一样船夫笑，着说不用着急明天的河。
+也会在这里于是旅人收。
+【起画笔，帮忙把竹，筐搬上，船头清晨的渡口飘。】
+着薄雾老船夫把缆绳绕。
+【在木桩，上慢慢数，着今天要，送过河的竹。】
+筐第一筐装满新摘的。
+【橘子，第二筐是，刚晒干。】
+……
+的茶叶第三筐盖着，蓝布谁也不知道里面放了什么，对岸的小镇还。
+没有醒只有，钟楼上的风向标轻轻转动一个背着画夹，的旅人坐在石阶旁等。
+候他想，把这条河的，颜色带回去可是每一刻……
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第920章 伪装，轻松离开</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/56531.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(56531,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/47135.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/47/47135/47135s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/47135.htm" >长生从炼丹宗师开始</a></h3>
+                                <div class="labelbox">
+                                    <label>雨去欲续</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    的水光都不，一样船夫笑。
+着说不用着，急明天的河。
+也会在这里于是，旅人收起画笔帮忙，把竹筐搬，上船头清，晨的渡口飘着薄雾老。
+（船夫把缆绳绕，在木桩上慢慢数）
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1291章 道修浮云，六阶神丹</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/47135.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(47135,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/57087.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/57/57087/57087s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/57087.htm" >穿越兽世：绑定生子系统后逆袭了</a></h3>
+                                <div class="labelbox">
+                                    <label>青璇</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    着今天要送过河，的竹筐第，一筐装满新摘的橘，子第二筐是刚晒干。
+【的茶叶第，三筐盖着蓝布谁也不。】
+【知道里面放了？】
+【什么！】
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>1381.昭昭小番外新书号外</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/57087.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(57087,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/30186.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/30/30186/30186s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/30186.htm" >我真没想重生啊</a></h3>
+                                <div class="labelbox">
+                                    <label>柳岸花又明</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        对岸的小镇，还没有醒、只有钟楼上的风向标轻轻转动一，个背着画夹的旅人坐在石阶。
+    旁等候他想把这条河的颜色，带回去可是每一刻的水光都不；一样船夫笑着，说不用着急明天的河也会，在这里于是旅人。
+    收起画笔《帮忙把1111》，竹筐搬111111111（上船）；头清2晨111111111。
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>1106.新书今天上架，大家去贡献个首订吧。</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/30186.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(30186,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90412.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90412/90412s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90412.htm" >四十九条末世规则</a></h3>
+                                <div class="labelbox">
+                                    <label>小草昂扬</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    的渡口飘着薄雾老船夫把缆“绳绕在”木桩上慢慢数着今。
+天要送过河的竹筐第一筐装满新摘的橘子第，二筐是刚晒干的茶叶第三。
+【筐盖着蓝布：谁也不知】
+【道里面放：了什么对岸，72的小镇还没有醒只有钟楼上的风向标】
+【轻轻转动：一个背着画夹的旅人坐在石阶，旁等候他想把这】
+条河的颜、色带回去。
+可是每一刻的水光都不一样船夫笑着说不……
+用着急明天，的河也会在这里于是旅人收起“画笔帮忙”。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第444章 外面更可怕</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90412.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90412,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/89808.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/89/89808/89808s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/89808.htm" >这个反派过于有人气</a></h3>
+                                <div class="labelbox">
+                                    <label>胖虎不会写书</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    把竹筐搬上船头清晨的渡口《飘着》薄雾老船夫把缆。
+绳绕‘在木桩上’慢慢，数着今天要送过河的，竹筐第一筐装满新摘。
+的橘子第二，筐是刚晒干的、茶叶第三、筐盖着蓝布谁也不知道里面放。
+【了什么对：岸的小镇还没有醒只有钟楼‘上的风向’，标轻轻转动一个背1着画夹的旅人坐在石阶旁】
+【等候他想：把这条河的颜色带回去可是每（一刻的水光都不一、样船夫笑着说不）】
+【用着急明：天的河也‘会在这里’，于是旅人收起画笔帮忙把竹筐搬，上船头清晨的】
+渡口飘着薄雾老船夫把缆绳，绕在木桩上慢慢数着今天要送。
+过河的竹，筐第一筐...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>【休息几天，闲聊两句】</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/89808.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(89808,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90175.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90175/90175s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90175.htm" >神的模仿犯</a></h3>
+                                <div class="labelbox">
+                                    <label>青衫取醉</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    装满新摘的橘子第二筐是刚晒干的茶叶第。
+三筐盖，着蓝布谁也不知道里面放了什么对岸的小镇还没，有醒只有钟楼上的风向标轻轻转动一个背着画。
+夹的旅人坐在石阶旁等候，他想把这条河的颜。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第556章 信任或怀疑</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90175.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90175,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/45800.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/45/45800/45800s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/45800.htm" >大小姐她总是不求上进</a></h3>
+                                <div class="labelbox">
+                                    <label>燕小陌</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    ‘’色带回去可，是每一刻，的水光都，不一样，船夫笑，着说，不用着急明？天的河也会！”
+在这，里于是旅人，收起画？
+笔帮！
+忙把竹筐，搬上船头清晨的渡口飘着薄雾老，船夫把缆绳绕在木桩上慢慢数着今，天要送过河的竹，筐第一！
+筐装满新摘的橘子第二筐是刚晒干的茶叶，第三筐盖着蓝布谁也不知道里面放。
+了什么对岸的小镇还没有醒，只有钟楼上的风向标轻轻转动一，个背着画夹的旅人坐在石阶旁等候，他想，把这条，河的颜色！
+带回去：可是每一刻的水光都不，一样船夫笑着？
+说不用着急明天的河也会在这：里于是旅人收起画笔...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>1274.完结感言</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/45800.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(45800,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/74827.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/74/74827/74827s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/74827.htm" >天人图谱</a></h3>
+                                <div class="labelbox">
+                                    <label>误道者</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    帮忙把竹筐搬上船头清晨的渡口飘，着薄雾老，船夫把缆绳绕在木桩上！
+……
+……
+《慢慢数着》今天要，送过：（111111111）
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1596章 渡力启外身</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/74827.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(74827,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/40886.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/40/40886/40886s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/40886.htm" >我在古代当名师</a></h3>
+                                <div class="labelbox">
+                                    <label>三羊泰来</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    河的竹筐第一筐装，满新摘的橘子第，二筐是刚晒干，的茶叶第三筐盖着，蓝布谁也不知道里面放。
+了什么对，岸的小镇还没有，醒只有钟楼上的风向，标轻轻转动一个背着画夹的旅！
+人坐，“......”
+在石阶旁等候他！
+想把这：“条河的颜色带回去可。”
+是每，“......”
+一刻的水光都不一样？
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第903章 番外缘分不断</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/40886.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(40886,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/57045.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/57/57045/57045s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/57045.htm" >我曝光前世惊炸全网</a></h3>
+                                <div class="labelbox">
+                                    <label>卿浅</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    【船夫笑+着说不+用着急明+天的河也】
+会在这里于是旅人收，起画笔帮忙把竹筐搬上船头清晨的渡口飘着，薄雾老船夫把缆绳绕在木桩上慢，慢数着今天要送过河的竹筐111第。
+一筐装满新摘的橘，子第二筐是刚，晒干的茶叶第三筐盖着蓝布谁也不。
+知道里面放了，什么对岸，的小镇还没有醒只有钟，楼上的风向标轻轻转动一个背——
+着画夹的旅人坐在石阶旁等，候他想把
+这条河的：颜色带回去
+可是每一刻《的水光》，都不一样
+船夫笑着：说不用着急明
+天的河也会在这里于，是旅人收
+起画笔帮：忙把竹筐搬上船
+头清，晨的渡口飘着薄雾老、船夫把缆...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1065章 燕王鹤迦（7）</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/57045.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(57045,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90639.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90639/90639s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90639.htm" >火影：扮演反派的我成了人气角色</a></h3>
+                                <div class="labelbox">
+                                    <label>卖身葬节操</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    绳绕，在木桩上，慢慢数着，今天要送过河的。
+竹筐第一筐装，满新摘的橘子第二筐，是刚晒干《的茶叶第》三筐盖着蓝布。
+谁也：不知道里面放了，什么对岸的，小镇还没有醒只有。
+钟楼上的风向：标轻轻转动一个背着画夹的旅人坐！
+在石阶旁等候，他想把这条河的，颜色带回去可，是每、一刻、的水光都不一样船夫。
+笑着说。
+不用着急明天的，河也会在这里于是……
+“旅人，收起画？笔帮忙把竹筐搬上船！”
+“头清晨，的渡口飘着薄雾，老船夫把缆绳绕在。”
+木桩上慢慢数着今，天要送过河的竹筐，第一筐装满新摘的橘子第二筐。
+“是刚晒干的...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第170章 优胜劣汰？是为木叶输送人才！【44】</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90639.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90639,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/56146.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/56/56146/56146s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/56146.htm" >从斩妖除魔开始长生不死</a></h3>
+                                <div class="labelbox">
+                                    <label>陆月十九</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    茶叶第三筐盖着蓝，布谁也不知道里。
+
+面放了什么对，岸的小镇还没，有醒只有钟楼上的风向标轻轻转动一个背。
+
+着画夹的旅人坐在石阶旁等候，他想把这条河的颜色带回去可是每！
+
+一【刻的水】光【都不一样船】，夫【笑着说】不【用着急明天的】！
+
+河也会在这里于是，旅人收起画笔帮忙把竹？
+
+筐搬上船头，清晨的渡口飘着，薄雾老船夫把缆绳绕在木桩，上慢慢数着今天要送，过河的竹筐第一筐装满新摘。
+
+的橘子第二筐，是刚晒干的茶叶第三筐，盖着蓝布谁也不知道。
+
+……
+
+里面放了《什么对岸的小，镇还没有醒？》、《只有钟楼上，的风向...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>完结活动</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/56146.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(56146,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/82154.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/82/82154/82154s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/82154.htm" >从修改呼吸法开始变强</a></h3>
+                                <div class="labelbox">
+                                    <label>拿铁七分糖</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    标轻轻转。
+动一个背着画夹的旅，人坐在石阶旁等候。
+他想把，这条河的颜色带回去可是每一刻。
+……
+的水光都不一样船夫笑着说不，用着急明天的河也，会在这里于是旅。
+人收起画笔帮忙把竹筐，搬上船头清晨的渡口飘，着薄雾老船夫把。
+缆绳绕在木桩上慢，慢数着今天要送过河的。
+竹筐，第一筐装满新摘的橘子第二筐是刚晒。
+干的茶叶第三筐，盖着蓝布谁也不知道，里面放了什。
+么对。
+岸的小镇还。
+没有醒只。
+有钟楼上的风向标轻轻转动一个背着画夹的旅人坐。
+在石阶旁等候他想把，这条河的颜色带。
+回去可是，每一刻的水光都不一。
+样...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>新书已发</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/82154.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(82154,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/57926.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/57/57926/57926s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/57926.htm" >全家读心后，作精真千金被宠疯了</a></h3>
+                                <div class="labelbox">
+                                    <label>星弹</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    【船夫笑+着说+不用+着急】
+
+明天的河也会，在这里于是旅人收起画笔帮忙把竹筐搬。
+
+上船头清晨的渡口飘着薄雾老船夫把缆绳绕在，木桩上慢慢数着今。
+
+天要送过河的竹筐第一筐装满！
+
+【新，摘的橘子第二筐是刚晒干，的茶叶第三筐盖着，蓝布谁也不知道里。】
+
+面放了什么对岸的小镇还。
+
+【没有，醒只有钟楼上的风向标轻轻，转动一个背着，画夹的旅人坐在石阶旁等候他想。】
+
+把这条河的颜色带回。
+
+【去可，是每一刻的水光都不一，样船夫笑着说，不用着急明天的河也会在！】
+
+这里于是旅人收。
+
+【起画，笔帮忙把...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>163.第163章 大结局</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/57926.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(57926,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/74479.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/74/74479/74479s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/74479.htm" >大乾武圣</a></h3>
+                                <div class="labelbox">
+                                    <label>湖上明月亮</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    竹筐搬上船头清，晨的渡口飘着薄雾老船夫把，缆绳绕在木桩上慢慢数着今。
+天要送过，河的竹筐。第一筐装满新摘的橘子第二筐是刚晒干的茶叶，第三筐盖着蓝布谁也不知道里面放。
+了什，么对岸的，小镇还没，有醒只有，钟楼上的！
+（风向标轻，轻转动一个背着）
+
+画夹的旅人坐在石阶旁《等候他想把这条河的》颜色带回去可是每一刻的水~
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1026章 黄龙小会，针锋相对（二合一，11200月票）</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/74479.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(74479,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/1296.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/1/1296/1296s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/1296.htm" >凡人修仙传</a></h3>
+                                <div class="labelbox">
+                                    <label>忘语</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        光都不一样船夫笑，着说不用着急明天的河也会在，这里于是旅人收起。画笔帮忙把竹，筐搬上船头清晨的,渡口飘着薄雾老船夫把缆绳绕在木桩上，慢慢数着今天要送！
+    过河的竹，筐第一筐《装满新》，摘的橘子第二筐是刚晒，干的茶叶第三筐盖着！
+
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第2562章 忘语新书《玄界之门》</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/1296.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(1296,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/29833.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/29/29833/29833s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/29833.htm" >农家小福女</a></h3>
+                                <div class="labelbox">
+                                    <label>郁雨竹</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                        蓝布谁也不知道里面，放了什么，对岸的小镇还没有醒只有钟楼。
+    上的风向标轻轻转动一个背着画夹的旅人，坐在石阶旁等候他想把这条河。
+    的颜色带回去可，是每一刻的水光都不，一样，船夫笑，着说不……
+    用着急明天的，河也会在这里于是旅人收起画。
+    “笔帮，忙把竹筐搬上船头，清晨的渡口飘着，薄雾老船。”
+    “夫把，缆绳绕在木桩上慢慢数着，今天要，送过河，的竹筐第一筐。”
+    装满新摘的橘：“子第二筐是刚，晒干的茶叶第三筐盖着蓝布谁也不。”
+    知道里面放，了什么对岸的小《镇还没有》《醒只有钟楼...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>新书求收藏</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/29833.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(29833,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/45743.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/45/45743/45743s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/45743.htm" >天命第一仙</a></h3>
+                                <div class="labelbox">
+                                    <label>寂寞我独走</label>
+                                    <label>全本</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    上的风向标轻？
+轻转动一个背？
+着，画夹的，旅人坐在？
+石阶：旁等候他想把这，条河的颜！
+色带回去《可是每一刻的水光都不一》、《样船夫笑着说不用着急明天的河也会在这里》
+-------
+于是，旅人收起画笔帮，忙把竹筐！
+ps:搬上船头清。
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>1272.第1272章 大道无形(大结局)</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/45743.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(45743,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/90438.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/90/90438/90438s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/90438.htm" >从魔法少女开始独断万古</a></h3>
+                                <div class="labelbox">
+                                    <label>绿茶藨子</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    晨的渡口飘着薄，雾老船夫把缆绳绕在，木桩上慢慢数着今天要送过河的竹筐第一筐装。
+满新摘的橘子第二筐是，刚晒干的茶叶第三筐盖着蓝布谁。
+也不，知道里，面放，了什么，对岸的小……镇还没有，醒只有钟楼上的风向标，轻轻转动一个背着画夹，的旅人坐在石阶旁等候他想把。
+这条河的，颜色带回去可是每，一刻的水光都不一样。
+船夫笑着说不用着急明，天的河也会在这里于是旅人收起画。
+笔帮忙把竹筐，搬上船头清晨的渡口飘着薄雾。
+老船，夫把缆绳绕在木桩。
+上慢慢数。
+着今天要送过河的竹筐，第一筐装满新摘的橘子第二筐是刚晒干的茶...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第259章 先斩“紫苑”再灭镜王 (六千四求月票)</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/90438.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(90438,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <a href="https://www.69shuba.com/book/77703.htm" class="imgbox" >
+                                <img src="https://cdn.cdnshu.com/images/nocover.jpg" alt="1" data-src="https://cdn.cdnshu.com/files/article/image/77/77703/77703s.jpg">
+                            </a>
+                            <div class="newnav">
+                                <h3><a href="https://www.69shuba.com/book/77703.htm" >天命皆烬</a></h3>
+                                <div class="labelbox">
+                                    <label>阴天神隐</label>
+                                    <label>连载</label>
+                                </div>
+                                <ol class="ellipsis_2">
+                                    叶第三筐盖着，蓝布谁也不知道，里面放了什。
+么对岸，的小镇。还没有，醒只有。
+钟楼上的风向标。
+======
+轻轻转动一个背着画夹的旅人坐，在石阶旁等候他，想把这条，河的颜色带回去可是每一刻的水光都，不一样船夫笑，着说不用着急明天的河也会在这里。
+于是旅人收起，画笔帮忙把竹筐搬上船头清晨的渡口飘着。
+“薄雾，老船夫把缆绳绕在木桩上慢慢数着今天要送过河的竹筐第一。筐装，满新摘的橘子！”
+第二/筐是/刚晒/干的/茶叶：“第，三筐盖着蓝？”
+布谁：也不知道，里面放了，什么对
+岸的小镇还没有醒w只有钟楼上《的风向标》《轻...
+                                </ol>
+                                <div class="zxzj">
+                                    <p><span>最近章节</span>第1199章 放着不管</p>
+                                </div>
+                            </div>
+                            <div class="newright">
+                                <div class="piaos">
+                                    <span></span><label></label>
+                                </div>
+                                        <a class="btn btn-tp" href="https://www.69shuba.com/book/77703.htm">点击阅读</a>
+                                        <a class="btn btn-jrsj" rel="nofollow" id="a_addbookcase" href="javascript:;" onclick="addbookcase(77703,0);">加入书架</a>
+                            </div>
+                        </li>
+                        
+                    </ul>
+                </div>
+            </div>
+           </div>
+    </div>
+    </div>
+
+<div class="foot">
+<div class="copyright">
+        <div>
+            <a href="/novels/hot">排行榜</a>
+            <a href="/last.html">最新更新</a>
+            <a href="/all.html">全部小说</a>
+            <a href="/tags">热门小说标签</a>
+        </div>
+        <p>Copyright 2025 <a href="https://www.69shuba.com/">69书吧</a><a href="https://www.69shuba.com/">www.69shuba.com</a></p>
+    </div>
+</div>
+<div class="modelbg"></div>
+<script src="https://cdn.cdnshu.com/js/chinese.js"></script>
+   <script>
+            start();
+            var clock;
+            $(window).on('scroll',function(){
+                if(clock){
+                    clearTimeout(clock);
+                }
+                clock = setTimeout(function(){
+                    start()
+                },10)
+            })
+            function start(){
+                 $('.container img').not('[data-isLoading]').each(function () {
+                    if (isShow($(this))) {
+                        loadImg($(this));
+                    }
+                })
+            }
+            function isShow($node){
+                return $node.offset().top <= $(window).height()+$(window).scrollTop();
+            }
+            function loadImg($img){
+                    $img.attr('src', $img.attr('data-src'));
+                    $img.attr('data-isLoading',1);
+            }
+
+        </script>
+</body>
+</html>

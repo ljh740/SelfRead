@@ -1,0 +1,25 @@
+# 构建产物
+build/
+DerivedData/
+
+# Xcode 用户数据
+xcuserdata/
+*.xcuserstate
+
+# 本地配置
+.claude/settings.local.json
+
+# 系统文件
+.DS_Store
+
+# Evolve 本地状态与代码图（不纳入版本控制）
+.evolve/
+.codegraph/
+
+# 协作 agent 的独立工作树
+.worktrees/
+
+# 本机签名、设备信息与个人笔记
+Config/Local.xcconfig
+CLAUDE.local.md
+wiki/

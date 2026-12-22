@@ -1,0 +1,8 @@
+// 公共构建配置。签名与 Bundle ID 因人而异，写在不进版本库的 Local.xcconfig 里（参考 Local.example.xcconfig）
+APP_BUNDLE_ID = com.example.selfread
+APP_TEAM_ID =
+APP_SIGN_STYLE = Automatic
+APP_SIGN_IDENTITY = Apple Development
+APP_PROFILE =
+
+#include? "Local.xcconfig"
