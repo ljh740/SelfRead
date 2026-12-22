@@ -62,3 +62,7 @@ xcodebuild -project SelfRead.xcodeproj -scheme SelfRead \
 ## 说明
 
 App 本身不提供书籍内容，阅读和离线缓存的内容均来自第三方网站，版权归原作者和网站所有。请遵守相关网站的使用条款，支持正版。
+
+## 许可证
+
+代码以 [MIT](LICENSE) 许可证发布。`SelfReadTests/Fixtures` 中的网页样本仅用于解析测试，其中的正文和简介已换成自编文字；网页本身的版权归原网站所有，不在 MIT 授权范围内。
