@@ -69,15 +69,19 @@ enum Paginator {
         let bodyAttributes: [NSAttributedString.Key: Any] = [
             .font: style.bodyFont, .foregroundColor: style.foreground, .paragraphStyle: bodyStyle,
         ]
+        // 先拼接正文，再一次性设置相同的属性。按 UTF-16 记录位置，保留空段落序号。
+        let body = NSMutableString(capacity: 0)
+        let titleLength = text.length
         var starts: [Int] = []
+        starts.reserveCapacity(paragraphs.count)
         let lastVisible = paragraphs.lastIndex { !$0.isEmpty }
-        for (i, p) in paragraphs.enumerated() {
-            starts.append(text.length)
-            // 被屏蔽的段落不排版，但保留序号，起点与下一段相同
-            if p.isEmpty { continue }
-            let suffix = i == lastVisible ? "" : "\n"
-            text.append(NSAttributedString(string: "\u{3000}\u{3000}" + p + suffix, attributes: bodyAttributes))
+        for (i, paragraph) in paragraphs.enumerated() {
+            starts.append(titleLength + body.length)
+            guard !paragraph.isEmpty else { continue }
+            body.append("\u{3000}\u{3000}" + paragraph)
+            if i != lastVisible { body.append("\n") }
         }
+        text.append(NSAttributedString(string: body as String, attributes: bodyAttributes))
 
         let storage = NSTextStorage(attributedString: text)
         let manager = NSLayoutManager()

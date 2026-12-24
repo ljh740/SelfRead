@@ -2,11 +2,12 @@ import SwiftUI
 
 /// 滚动几何信息。用普通引用类型保存，滚动时更新不会触发视图重绘。
 private final class ScrollGeometryBox {
-    var value: ScrollGeometry?
-    var atBottom: Bool {
-        guard let value, value.contentSize.height > 0 else { return false }
-        return value.contentOffset.y + value.containerSize.height >= value.contentSize.height + value.contentInsets.bottom - 1
+    struct Metrics: Equatable {
+        let height: CGFloat
+        let atBottom: Bool
     }
+
+    var metrics: Metrics?
     /// 当前屏幕最上方可见的行（恢复位置时用于校验是否到位）
     var topVisible: ReadPosition?
     /// 当前可见的全部行（听书跟随时判断是否需要滚动）
@@ -128,14 +129,17 @@ struct ScrollReader: View {
         .onAppear { model.showScroll(endVisible: false) }
         .scrollIndicators(.hidden)
         .scrollPosition($scrollPosition, anchor: .top)
-        .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }) { _, newValue in
-            let wasAtBottom = geometry.atBottom
-            geometry.value = newValue
-            if wasAtBottom != geometry.atBottom { recordPosition() }
+        .onScrollGeometryChange(for: ScrollGeometryBox.Metrics.self) { value in
+            let height = value.containerSize.height
+            let bottom = value.contentSize.height + value.contentInsets.bottom
+            return .init(height: height, atBottom: value.contentSize.height > 0 && value.contentOffset.y + height >= bottom - 1)
+        } action: { old, new in
+            geometry.metrics = new
+            if old.atBottom != new.atBottom { recordPosition() }
         }
         .onScrollTargetVisibilityChange(idType: ReadPosition.self, threshold: 0.3) { ids in
             geometry.visible = Set(ids)
-            geometry.topVisible = ids.filter { $0.paragraph != Int.max }.min()
+            geometry.topVisible = ids.lazy.filter { $0.paragraph != Int.max }.min()
             recordPosition()
         }
         .task(id: model.anchorToken) {
@@ -148,7 +152,7 @@ struct ScrollReader: View {
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled else { return }
             restoring = false
-            if geometry.atBottom && geometry.visible.contains(ReadPosition(chapter: model.catalog.count - 1, paragraph: Int.max)) {
+            if geometry.metrics?.atBottom == true && geometry.visible.contains(ReadPosition(chapter: model.catalog.count - 1, paragraph: Int.max)) {
                 model.updateScrollPosition(model.position, atBottom: true)
             }
         }
@@ -209,7 +213,7 @@ struct ScrollReader: View {
     private func recordPosition() {
         guard !restoring, let first = geometry.topVisible, model.scrollRange.contains(first.chapter) else { return }
         let end = ReadPosition(chapter: model.catalog.count - 1, paragraph: Int.max)
-        model.updateScrollPosition(first, atBottom: geometry.atBottom && geometry.visible.contains(end))
+        model.updateScrollPosition(first, atBottom: geometry.metrics?.atBottom == true && geometry.visible.contains(end))
     }
 
     /// 在顶部插入上一章后，把原先位于顶部的段落重新对齐，避免阅读位置跳动
@@ -275,8 +279,7 @@ struct ScrollReader: View {
     }
 
     private func handleTap(_ location: CGPoint) {
-        guard settings.tapToPage, let geometry = geometry.value else { onTapCenter(); return }
-        let height = geometry.containerSize.height
+        guard settings.tapToPage, let height = geometry.metrics?.height else { onTapCenter(); return }
         if location.y < height * 0.3 {
             page(by: -1)
         } else if location.y > height * 0.7 {
