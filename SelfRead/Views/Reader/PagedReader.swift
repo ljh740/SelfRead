@@ -303,6 +303,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
         if let cached = layouts[chapter] { return cached }
         guard let text = model.display[chapter], layoutSize != .zero else { return nil }
         let result = Paginator.layout(title: text.title, paragraphs: text.paragraphs, size: layoutSize, style: style)
+        layouts = layouts.filter { abs($0.key - chapter) <= 3 }
         layouts[chapter] = result
         return result
     }

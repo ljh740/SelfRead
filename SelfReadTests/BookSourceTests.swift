@@ -162,6 +162,93 @@ extension BookSourceTests {
         (0..<15).map { ChapterRef(id: String($0), title: "第\($0)章") }
     }
 
+    func testFailedOpenPreservesProgressAndRetryTarget() async throws {
+        let (model, library, cache) = reader(FakeSource(chapters: refs, beforeChapter: { _ in throw EngineError.blocked }))
+        let saved = ReadingProgress(chapterIndex: 6, chapterId: "6", chapterTitle: "第六章", paragraph: 1, totalChapters: 15)
+        library.updateProgress(model.book, progress: saved)
+        await model.start(chapterIndex: nil)
+        guard case .failed = model.phase else { return XCTFail("应加载失败") }
+        model.commitProgress()
+        XCTAssertEqual(library.progress(for: model.book.id), saved)
+        let chapter = ChapterText(bookId: model.book.id, chapterId: "6", title: "第六章", paragraphs: ["春风", "夏雨"])
+        try cache.write(chapter, as: "chapter-fake.42-6")
+        await model.retry()
+        XCTAssertEqual(model.position, ReadPosition(chapter: 6, paragraph: 1))
+        model.retire()
+    }
+
+    func testCatalogInsertionPreservesChapterIdentity() async throws {
+        let (model, library, cache) = reader(FakeSource(chapters: refs))
+        try cache.write(Array(refs.dropFirst()), as: "catalog-fake.42")
+        await model.start(chapterIndex: 2)
+        model.commitProgress()
+        XCTAssertEqual(library.progress(for: model.book.id)?.chapterId, "3")
+        model.retire()
+        let api = BookRepository(registry: SourceRegistry(sources: [FakeSource(chapters: refs)]),
+                                 client: FakeClient(), cache: cache, shelfStore: cache) { _ in false }
+        let reopened = ReaderModel(book: model.book, api: api, library: library, simplified: false)
+        await reopened.start(chapterIndex: nil)
+        XCTAssertEqual(reopened.position.chapter, 3)
+        XCTAssertEqual(reopened.catalog[reopened.position.chapter].id, "3")
+        reopened.retire()
+    }
+
+    func testLateAppendCannotReplaceJump() async {
+        let gate = ChapterGate()
+        let (model, _, _) = reader(FakeSource(chapters: refs, beforeChapter: { id in
+            if id == "1" { await gate.pause() }
+        }))
+        await model.start(chapterIndex: 0)
+        let append = Task { await model.appendNext() }
+        await gate.waitForRequest()
+        await model.openChapter(10)
+        await gate.release()
+        await append.value
+        XCTAssertEqual(model.scrollRange, 10...10)
+        XCTAssertEqual(model.position.chapter, 10)
+        model.retire()
+    }
+
+    func testSharedLoadPublishesDisplayBeforeReturning() async throws {
+        let gate = ChapterGate()
+        let (model, _, _) = reader(FakeSource(chapters: refs, beforeChapter: { id in
+            if id == "1" { await gate.pause() }
+        }))
+        await model.start(chapterIndex: 0)
+        let first = Task { try await model.load(1) }
+        await gate.waitForRequest()
+        let second = Task {
+            try await model.load(1)
+            XCTAssertNotNil(model.display[1])
+        }
+        await gate.release()
+        try await first.value
+        try await second.value
+        let requests = await gate.requests
+        XCTAssertEqual(requests, 1)
+        model.retire()
+    }
+
+    func testScrollWindowAndLastChapterProgress() async {
+        let (model, library, _) = reader(FakeSource(chapters: refs))
+        await model.start(chapterIndex: 0)
+        for i in 1...13 {
+            await model.appendNext()
+            model.updatePosition(ReadPosition(chapter: i, paragraph: 0))
+        }
+        await model.appendNext()
+        model.updateScrollPosition(ReadPosition(chapter: 13, paragraph: 0), atBottom: false)
+        model.commitProgress()
+        XCTAssertNil(model.display[0])
+        XCTAssertTrue(model.scrollRange.contains(13))
+        XCTAssertNotEqual(library.progress(for: model.book.id)?.progressLabel, "100%")
+        model.updateScrollPosition(ReadPosition(chapter: 13, paragraph: 0), atBottom: true)
+        XCTAssertEqual(model.position.chapter, 14)
+        model.commitProgress()
+        XCTAssertEqual(library.progress(for: model.book.id)?.progressLabel, "100%")
+        model.retire()
+    }
+
     func testFailedWriteCanBeRetriedAndRemovalCancelsDownload() async throws {
         let (_, library, cache) = reader(FakeSource())
         let book = BookMeta(id: "fake.42", title: "测试", author: "甲")

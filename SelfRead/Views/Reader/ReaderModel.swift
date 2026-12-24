@@ -66,7 +66,9 @@ final class ReaderModel {
     @ObservationIgnored private var filter: ParagraphFilter
     /// 简繁或屏蔽词变化、显示文字重新生成后递增，分页模式据此重新排版
     private(set) var displayRevision = 0
-    @ObservationIgnored private var pendingLoads: [Int: Task<ChapterText, Error>] = [:]
+    @ObservationIgnored private var pendingLoads: [Int: Task<Void, Error>] = [:]
+    @ObservationIgnored private var requested: ReadPosition?
+    @ObservationIgnored private var navigation = 0
     /// 已换源停用：不再写入旧来源的进度
     @ObservationIgnored private var isRetired = false
     @ObservationIgnored private var progressTask: Task<Void, Never>?
@@ -98,7 +100,6 @@ final class ReaderModel {
 
     func start(chapterIndex: Int?, paragraph: Int = 0) async {
         phase = .loading
-        library.clearUpdate(book.id)
         var catalogFresh = false
         if catalog.isEmpty, let cached = api.cachedCatalog(book.id) {
             catalog = cached
@@ -113,6 +114,10 @@ final class ReaderModel {
             }
         }
 
+        guard !catalog.isEmpty else {
+            phase = .failed("目录为空，请重试")
+            return
+        }
         var target = ReadPosition(chapter: 0, paragraph: 0)
         if let chapterIndex {
             target.chapter = chapterIndex
@@ -131,7 +136,10 @@ final class ReaderModel {
         await refreshMeta()
 
         if !catalogFresh {
-            if let fresh = try? await api.catalog(book.id), !fresh.isEmpty {
+            // 本次阅读的正文、分页和听书都按序号索引。重排后的目录已写入缓存，
+            // 下次打开按章节 ID 恢复，本次只接受不改变旧序号的更新。
+            if let fresh = try? await api.catalog(book.id),
+               fresh.starts(with: catalog, by: { $0.id == $1.id }) {
                 catalog = fresh
             }
         }
@@ -150,9 +158,13 @@ final class ReaderModel {
 
     func open(_ target: ReadPosition) async {
         guard catalog.indices.contains(target.chapter) else { return }
+        navigation += 1
+        let ticket = navigation
+        requested = target
         if display[target.chapter] == nil { phase = .loading }
         do {
             try await load(target.chapter)
+            guard ticket == navigation, !isRetired else { return }
             let target = visible(target)
             scrollRange = target.chapter...target.chapter
             rebuildLines()
@@ -160,10 +172,14 @@ final class ReaderModel {
             position = target
             anchor = target
             anchorToken += 1
+            requested = nil
+            trimChapters()
             phase = .ready
+            library.clearUpdate(book.id)
             commitProgress()
             prefetchNext(after: target.chapter)
         } catch {
+            guard ticket == navigation, !isRetired else { return }
             phase = .failed(NetworkMonitor.shared.describe(error, offlineHint: "网络不可用：该章节尚未缓存，联网后再试"))
         }
     }
@@ -173,7 +189,7 @@ final class ReaderModel {
     }
 
     func retry() async {
-        await open(anchor)
+        if let requested { await open(requested) }
     }
 
     /// 目标段落被屏蔽时，改为其后（没有则其前）最近的可见段落
@@ -219,28 +235,31 @@ final class ReaderModel {
         if display[index] != nil { return }
         guard catalog.indices.contains(index) else { throw EngineError.parse("章节不存在") }
         if let pending = pendingLoads[index] {
-            _ = try await pending.value
-            return
+            return try await pending.value
         }
 
-        let ref = catalog[index]
-        let task = Task { [api, book] in
-            try await api.chapter(bookId: book.id, chapterId: ref.id)
-        }
+        // 所有调用方共享同一次请求和排版准备，直到 display 可读才返回。
+        let task = Task { try await self.prepareChapter(index) }
         pendingLoads[index] = task
         loading.insert(index)
         defer {
             pendingLoads[index] = nil
             loading.remove(index)
         }
+        try await task.value
+    }
+
+    private func prepareChapter(_ index: Int) async throws {
+        let ref = catalog[index]
         do {
-            var chapter = try await task.value
+            var chapter = try await api.chapter(bookId: book.id, chapterId: ref.id)
             if chapter.title.isEmpty { chapter.title = ref.title }
             // 繁简转换放到后台线程，避免卡住界面
             let simplified = self.simplified, filter = self.filter
             let converted = await Task.detached(priority: .userInitiated) {
                 Self.makeDisplay(chapter, simplified: simplified, filter: filter)
             }.value
+            try Task.checkCancellation()
             raw[index] = chapter
             // 转换期间设置可能已改变，以最新设置为准
             display[index] = simplified == self.simplified && filter == self.filter
@@ -258,18 +277,26 @@ final class ReaderModel {
             catalog.indices.contains($0) && display[$0] == nil && pendingLoads[$0] == nil
         }
         guard !targets.isEmpty else { return }
+        let ticket = navigation
         Task {
             try? await Task.sleep(for: .seconds(1.5))
-            for target in targets { try? await load(target) }
+            for target in targets {
+                guard ticket == navigation, !isRetired, abs(target - position.chapter) <= 4 else { return }
+                try? await load(target)
+            }
+            trimChapters()
         }
     }
 
     /// 滚动模式：在末尾追加下一章
     func appendNext() async {
-        let next = scrollRange.upperBound + 1
+        let ticket = navigation
+        let boundary = scrollRange.upperBound
+        let next = boundary + 1
         guard catalog.indices.contains(next) else { return }
         do {
             try await load(next)
+            guard !Task.isCancelled, !isRetired, ticket == navigation, scrollRange.upperBound == boundary else { return }
             scrollRange = scrollRange.lowerBound...next
             rebuildLines()
             prefetchNext(after: next)
@@ -278,13 +305,33 @@ final class ReaderModel {
 
     /// 滚动模式：在开头插入上一章
     func prependPrevious() async {
-        let previous = scrollRange.lowerBound - 1
+        let ticket = navigation
+        let boundary = scrollRange.lowerBound
+        let previous = boundary - 1
         guard previous >= 0 else { return }
         do {
             try await load(previous)
+            guard !Task.isCancelled, !isRetired, ticket == navigation, scrollRange.lowerBound == boundary else { return }
             scrollRange = previous...scrollRange.upperBound
             rebuildLines()
         } catch {}
+    }
+
+    /// 保留屏幕附近的章节及正在朗读的章节，磁盘缓存不受影响。
+    private func trimChapters() {
+        let current = position.chapter
+        if !scrollRange.contains(current) {
+            scrollRange = current...current
+            rebuildLines()
+        } else if current - scrollRange.lowerBound > 5 || scrollRange.upperBound - current > 5 {
+            scrollRange = max(scrollRange.lowerBound, current - 3)...min(scrollRange.upperBound, current + 3)
+            rebuildLines()
+        }
+        for index in Array(display.keys) where !scrollRange.contains(index)
+            && abs(index - current) > 4 && index != speaking?.chapter && index != requested?.chapter {
+            display[index] = nil
+            raw[index] = nil
+        }
     }
 
     private func rebuildLines() {
@@ -364,7 +411,9 @@ final class ReaderModel {
         #if DEBUG || DEBUGHOOKS
         NSLog("[Reader] 位置更新 %d/%d", newValue.chapter, newValue.paragraph)
         #endif
+        let changedChapter = position.chapter != newValue.chapter
         position = newValue
+        if changedChapter { trimChapters() }
         // 阅读过程中位置变化非常频繁，合并后再写入书架，避免书架界面跟着反复刷新
         progressTask?.cancel()
         progressTask = Task { [weak self] in
@@ -377,7 +426,7 @@ final class ReaderModel {
     func commitProgress() {
         progressTask?.cancel()
         progressTask = nil
-        guard !isRetired, catalog.indices.contains(position.chapter) else { return }
+        guard !isRetired, anchorToken > 0, catalog.indices.contains(position.chapter) else { return }
         let ref = catalog[position.chapter]
         library.updateProgress(book, progress: ReadingProgress(
             chapterIndex: position.chapter,
