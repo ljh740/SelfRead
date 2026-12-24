@@ -156,6 +156,7 @@ final class ReaderModel {
             let target = visible(target)
             scrollRange = target.chapter...target.chapter
             rebuildLines()
+            showScroll(endVisible: false)
             position = target
             anchor = target
             anchorToken += 1
@@ -319,6 +320,45 @@ final class ReaderModel {
 
     // MARK: - 进度
 
+    /// 页码只用于估算百分比，不参与段落定位。切换到滚动模式时改用段落。
+    @ObservationIgnored private var visiblePage: (chapter: Int, page: Int, count: Int)?
+    private(set) var scrollEndVisible = false
+
+    func showPage(chapter: Int, page: Int, count: Int) {
+        visiblePage = (chapter, page, count)
+        if scrollEndVisible { scrollEndVisible = false }
+    }
+
+    func showScroll(endVisible: Bool) {
+        visiblePage = nil
+        if scrollEndVisible != endVisible { scrollEndVisible = endVisible }
+    }
+
+    /// 极短的尾章可能一直排在屏幕下方，仅在真正滚到底后才记作读完。
+    func updateScrollPosition(_ first: ReadPosition, atBottom: Bool) {
+        let finished = atBottom && scrollRange.upperBound == catalog.count - 1
+        showScroll(endVisible: finished)
+        let target = finished && first.chapter < scrollRange.upperBound
+            ? ReadPosition(chapter: scrollRange.upperBound, paragraph: 0)
+            : ReadPosition(chapter: first.chapter, paragraph: max(0, first.paragraph))
+        updatePosition(target)
+    }
+
+    var scrollFraction: Double? {
+        if scrollEndVisible && position.chapter == catalog.count - 1 { return 1 }
+        return BookProgress.fraction(chapter: position.chapter, total: catalog.count, offset: position.paragraph,
+                                     count: display[position.chapter]?.paragraphs.count ?? 0, atEnd: false)
+    }
+
+    private var bookFraction: Double? {
+        if let visiblePage, visiblePage.chapter == position.chapter {
+            return BookProgress.fraction(chapter: visiblePage.chapter, total: catalog.count,
+                                         offset: visiblePage.page, count: visiblePage.count,
+                                         atEnd: visiblePage.page == visiblePage.count - 1)
+        }
+        return scrollFraction
+    }
+
     func updatePosition(_ newValue: ReadPosition) {
         guard newValue != position, catalog.indices.contains(newValue.chapter) else { return }
         #if DEBUG || DEBUGHOOKS
@@ -344,7 +384,8 @@ final class ReaderModel {
             chapterId: ref.id,
             chapterTitle: ref.title,
             paragraph: max(position.paragraph, 0),
-            totalChapters: catalog.count
+            totalChapters: catalog.count,
+            bookFraction: bookFraction
         ))
     }
 }

@@ -3,6 +3,10 @@ import SwiftUI
 /// 滚动几何信息。用普通引用类型保存，滚动时更新不会触发视图重绘。
 private final class ScrollGeometryBox {
     var value: ScrollGeometry?
+    var atBottom: Bool {
+        guard let value, value.contentSize.height > 0 else { return false }
+        return value.contentOffset.y + value.containerSize.height >= value.contentSize.height + value.contentInsets.bottom - 1
+    }
     /// 当前屏幕最上方可见的行（恢复位置时用于校验是否到位）
     var topVisible: ReadPosition?
     /// 当前可见的全部行（听书跟随时判断是否需要滚动）
@@ -115,28 +119,38 @@ struct ScrollReader: View {
             .padding(.horizontal, 22)
             .padding(.vertical, 12)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ReaderFooter(model: model, theme: theme)
+                .padding(.horizontal, 22)
+                .padding(.top, 8)
+                .padding(.bottom, 2)
+                .background(theme.background)
+        }
+        .onAppear { model.showScroll(endVisible: false) }
         .scrollIndicators(.hidden)
         .scrollPosition($scrollPosition, anchor: .top)
         .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }) { _, newValue in
+            let wasAtBottom = geometry.atBottom
             geometry.value = newValue
+            if wasAtBottom != geometry.atBottom { recordPosition() }
         }
         .onScrollTargetVisibilityChange(idType: ReadPosition.self, threshold: 0.3) { ids in
             geometry.visible = Set(ids)
-            guard let first = ids.filter({ $0.paragraph != Int.max }).min() else { return }
-            geometry.topVisible = first
-            guard !restoring else { return }
-            model.updatePosition(ReadPosition(chapter: first.chapter, paragraph: max(first.paragraph, 0)))
+            geometry.topVisible = ids.filter { $0.paragraph != Int.max }.min()
+            recordPosition()
         }
-        .onChange(of: model.anchorToken, initial: true) {
+        .task(id: model.anchorToken) {
             restoring = true
-            let target = model.anchor.paragraph <= 0
-                ? ReadPosition(chapter: model.anchor.chapter, paragraph: -1)
-                : model.anchor
-            Task {
-                await Task.yield()
-                await settle(to: target)
-                try? await Task.sleep(for: .milliseconds(200))
-                restoring = false
+            let target = model.position.paragraph <= 0
+                ? ReadPosition(chapter: model.position.chapter, paragraph: -1)
+                : model.position
+            await Task.yield()
+            await settle(to: target)
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            restoring = false
+            if geometry.atBottom && geometry.visible.contains(ReadPosition(chapter: model.catalog.count - 1, paragraph: Int.max)) {
+                model.updateScrollPosition(model.position, atBottom: true)
             }
         }
         .onTapGesture(coordinateSpace: .local) { location in
@@ -193,11 +207,19 @@ struct ScrollReader: View {
         #endif
     }
 
+    private func recordPosition() {
+        guard !restoring, let first = geometry.topVisible, model.scrollRange.contains(first.chapter) else { return }
+        let end = ReadPosition(chapter: model.catalog.count - 1, paragraph: Int.max)
+        model.updateScrollPosition(first, atBottom: geometry.atBottom && geometry.visible.contains(end))
+    }
+
     /// 在顶部插入上一章后，把原先位于顶部的段落重新对齐，避免阅读位置跳动
     private func prependKeepingPosition() async {
+        let token = model.anchorToken
         let keep = geometry.topVisible
         restoring = true
         await model.prependPrevious()
+        guard token == model.anchorToken else { return }
         if let keep { await settle(to: keep) }
         #if DEBUG || DEBUGHOOKS
         NSLog("[Reader] 插入上一章：之前顶部 %@，之后顶部 %@", String(describing: keep), String(describing: geometry.topVisible))
@@ -208,7 +230,9 @@ struct ScrollReader: View {
     /// 把指定行对齐到顶部。懒加载列表中目标之前的行尚未排版时只能按估算高度跳转，会落在目标附近，
     /// 因此反复跳转直到目标确实位于顶部（调用方负责在此期间暂停记录进度）
     private func settle(to target: ReadPosition) async {
+        let token = model.anchorToken
         for attempt in 0..<8 {
+            guard !Task.isCancelled, token == model.anchorToken else { return }
             scrollPosition.scrollTo(id: target, anchor: .top)
             try? await Task.sleep(for: .milliseconds(attempt == 0 ? 150 : 100))
             #if DEBUG || DEBUGHOOKS

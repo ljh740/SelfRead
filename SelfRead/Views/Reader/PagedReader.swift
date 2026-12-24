@@ -155,7 +155,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
         self.style = style
         self.onTapCenter = onTapCenter
         self.lastAnchorToken = model.anchorToken
-        self.currentPosition = model.anchor
+        self.currentPosition = model.position
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -226,11 +226,11 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
     }
     #endif
 
-    /// 正文区域：上方留出章节名，下方留出页码
+    /// 正文区域：底部安全区上方留出章名和阅读进度
     private var textRect: CGRect {
         let insets = view.safeAreaInsets
-        let top = max(insets.top, 20) + 30
-        let bottom = max(insets.bottom, 12) + 26
+        let top = max(insets.top, 20) + 6
+        let bottom = max(insets.bottom, 12) + 46
         return CGRect(x: 24, y: top, width: view.bounds.width - 48, height: view.bounds.height - top - bottom)
     }
 
@@ -260,6 +260,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
         guard let position, isViewLoaded, layoutSize != .zero, !isTransitioning,
               let layout = layout(for: position.chapter) else { return }
         let targetPage = layout.page(forParagraph: max(position.paragraph, 0))
+        model.showPage(chapter: position.chapter, page: targetPage, count: layout.pages.count)
         if let shown = pageController.viewControllers?.first as? PageContentController,
            shown.chapter == position.chapter, shown.page == targetPage { return }
         let forward: Bool = {
@@ -320,9 +321,9 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
         }
         let index = page < 0 ? layout.pages.count - 1 : min(page, layout.pages.count - 1)
         return PageContentController(
-            chapter: chapter, page: index, pageCount: layout.pages.count,
+            chapter: chapter, page: index, pageCount: layout.pages.count, model: model,
             text: layout.text.attributedSubstring(from: layout.pages[index]),
-            textRect: textRect, header: chapterTitle(chapter), style: style
+            textRect: textRect, style: style
         )
     }
 
@@ -369,6 +370,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
     /// userInitiated 为 true 表示用户翻页到达，此时才更新阅读进度
     private func didShow(_ controller: UIViewController, userInitiated: Bool = true) {
         if let page = controller as? PageContentController, let layout = layout(for: page.chapter) {
+            model.showPage(chapter: page.chapter, page: page.page, count: page.pageCount)
             if userInitiated {
                 currentPosition = ReadPosition(chapter: page.chapter, paragraph: layout.paragraph(forPage: page.page))
                 model.updatePosition(currentPosition)
@@ -539,16 +541,17 @@ final class PageContentController: UIViewController {
     let pageCount: Int
     private let text: NSAttributedString
     private let textRect: CGRect
-    private let header: String
+    private let model: ReaderModel
     private let style: PageStyle
 
-    init(chapter: Int, page: Int, pageCount: Int, text: NSAttributedString, textRect: CGRect, header: String, style: PageStyle) {
+    init(chapter: Int, page: Int, pageCount: Int, model: ReaderModel,
+         text: NSAttributedString, textRect: CGRect, style: PageStyle) {
         self.chapter = chapter
         self.page = page
         self.pageCount = pageCount
+        self.model = model
         self.text = text
         self.textRect = textRect
-        self.header = header
         self.style = style
         super.init(nibName: nil, bundle: nil)
     }
@@ -573,25 +576,15 @@ final class PageContentController: UIViewController {
         textView.attributedText = text
         view.addSubview(textView)
 
-        let headerLabel = UILabel(frame: CGRect(x: textRect.minX, y: textRect.minY - 28, width: textRect.width, height: 18))
-        headerLabel.font = .systemFont(ofSize: 12)
-        headerLabel.textColor = style.secondary
-        headerLabel.text = page == 0 ? "" : header
-        view.addSubview(headerLabel)
-
-        let footerFrame = CGRect(x: textRect.minX, y: textRect.maxY + 8, width: textRect.width, height: 16)
-        let pageLabel = UILabel(frame: footerFrame)
-        pageLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        pageLabel.textColor = style.secondary
-        pageLabel.textAlignment = .right
-        pageLabel.text = "\(page + 1) / \(pageCount)"
-        view.addSubview(pageLabel)
-
-        let timeLabel = UILabel(frame: footerFrame)
-        timeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        timeLabel.textColor = style.secondary
-        timeLabel.text = Date.now.formatted(date: .omitted, time: .shortened)
-        view.addSubview(timeLabel)
+        let footer = UIHostingController(rootView: ReaderFooter(
+            model: model, theme: style.theme, page: (chapter, page, pageCount)
+        ))
+        addChild(footer)
+        footer.view.frame = CGRect(x: textRect.minX, y: textRect.maxY + 8, width: textRect.width, height: 36)
+        footer.view.backgroundColor = .clear
+        footer.view.isUserInteractionEnabled = false
+        view.addSubview(footer.view)
+        footer.didMove(toParent: self)
     }
 }
 

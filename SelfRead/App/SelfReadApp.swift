@@ -95,7 +95,10 @@ final class AppModel {
             let isSame = ChapterMatcher.isSame(current.chapterTitle, catalog[index].title)
             let paragraph = isSame ? ChapterMatcher.paragraph(current.paragraph, of: before, in: chapter.paragraphs) : 0
             progress = ReadingProgress(chapterIndex: index, chapterId: catalog[index].id, chapterTitle: catalog[index].title,
-                                       paragraph: paragraph, totalChapters: catalog.count)
+                                       paragraph: paragraph, totalChapters: catalog.count,
+                                       bookFraction: BookProgress.fraction(chapter: index, total: catalog.count,
+                                                                           offset: paragraph, count: chapter.paragraphs.count,
+                                                                           atEnd: false))
             #if DEBUG || DEBUGHOOKS
             NSLog("[Source] %@ %@/%d -> %@ %@/%d", old.id, current.chapterTitle, current.paragraph,
                   new.id, catalog[index].title, paragraph)

@@ -227,8 +227,7 @@ struct ShelfView: View {
 
     private func progressText(_ record: BookRecord) -> String {
         guard let p = record.progress else { return "未开始阅读" }
-        let percent = p.totalChapters > 0 ? Int(Double(p.chapterIndex + 1) / Double(p.totalChapters) * 100) : 0
-        return "读到 " + settings.display(p.chapterTitle) + " · \(percent)%"
+        return "读到 " + settings.display(p.chapterTitle) + " · " + p.progressLabel
     }
 }
 

@@ -700,3 +700,48 @@ struct FontPicker: View {
         .accessibilityLabel(font.name)
     }
 }
+
+/// 分页和滚动共用底栏。分页预加载的每一页按自己的章节和页码显示。
+struct ReaderFooter: View {
+    let model: ReaderModel
+    let theme: ReaderTheme
+    var page: (chapter: Int, index: Int, count: Int)? = nil
+
+    var body: some View {
+        let total = model.catalog.count
+        let chapter = page?.chapter ?? model.position.chapter
+        let fraction = page.map {
+            BookProgress.fraction(chapter: $0.chapter, total: total, offset: $0.index,
+                                  count: $0.count, atEnd: $0.index == $0.count - 1)
+        } ?? model.scrollFraction
+        VStack(spacing: 2) {
+            HStack(spacing: 12) {
+                Text(model.display[chapter]?.title ?? model.currentTitle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Group {
+                    if let page {
+                        Text("\(page.index + 1) / \(page.count)")
+                    } else {
+                        Text("第 \(chapter + 1) / \(total) 章")
+                    }
+                }
+                .monospacedDigit()
+                .fixedSize()
+            }
+            .font(.system(size: 12))
+            .frame(height: 18)
+            HStack {
+                TimelineView(.everyMinute) { context in
+                    Text(context.date, style: .time)
+                }
+                Spacer()
+                Text(BookProgress.label(fraction))
+            }
+            .font(.system(size: 11).monospacedDigit())
+            .opacity(0.85)
+            .frame(height: 16)
+        }
+        .lineLimit(1)
+        .foregroundStyle(theme.secondary)
+    }
+}

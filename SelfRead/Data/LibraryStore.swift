@@ -7,6 +7,30 @@ struct ReadingProgress: Codable, Hashable {
     var chapterTitle: String
     var paragraph: Int
     var totalChapters: Int
+    /// 旧记录缺少章内比例，按章首估算，重新阅读后补齐。
+    var bookFraction: Double?
+
+    var progressLabel: String {
+        BookProgress.label(bookFraction ?? BookProgress.fraction(chapter: chapterIndex, total: totalChapters,
+                                                                 offset: 0, count: 0, atEnd: false))
+    }
+}
+
+/// 各章等权，章内按翻过的页数或滚过的段落数估算，不依赖未下载的正文。
+enum BookProgress {
+    static func fraction(chapter: Int, total: Int, offset: Int, count: Int, atEnd: Bool) -> Double? {
+        guard (0..<total).contains(chapter) else { return nil }
+        if chapter == total - 1 && atEnd { return 1 }
+        let part = Double(max(0, min(offset, count - 1))) / Double(max(count, 1))
+        return (Double(chapter) + part) / Double(total)
+    }
+
+    static func label(_ fraction: Double?) -> String {
+        guard let fraction else { return "—" }
+        if fraction >= 1 { return "100%" }
+        // 避免长篇小说在末章之前因四舍五入显示已读完。
+        return String(format: "%.1f%%", min(fraction * 100, 99.9))
+    }
 }
 
 /// 书架分组；没有记录时视为在读
@@ -208,8 +232,11 @@ final class LibraryStore {
         var record = records[meta.id] ?? BookRecord(meta: meta, inShelf: false)
         if record.meta.cover == nil, meta.cover != nil { record.meta = meta }
         if record.progress == progress { return }
+        // 重新排版或补齐旧记录的百分比不算一次新的阅读。
+        if record.progress?.chapterId != progress.chapterId || record.progress?.paragraph != progress.paragraph {
+            record.lastReadAt = .now
+        }
         record.progress = progress
-        record.lastReadAt = .now
         records[meta.id] = record
         scheduleSave()
     }

@@ -4,6 +4,29 @@ import XCTest
 
 @MainActor
 final class ReadingStateTests: XCTestCase {
+    func testBookProgressLabel() {
+        func label(_ chapter: Int, _ total: Int, _ offset: Int, _ count: Int, atEnd: Bool = false) -> String {
+            BookProgress.label(BookProgress.fraction(chapter: chapter, total: total, offset: offset,
+                                                     count: count, atEnd: atEnd))
+        }
+        XCTAssertEqual(label(0, 0, 0, 0), "—")
+        XCTAssertEqual(label(0, 1, 0, 10), "0.0%")
+        XCTAssertEqual(label(36, 100, 8, 10), "36.8%")
+        XCTAssertEqual(label(2, 4, 0, 0, atEnd: true), "50.0%")
+        XCTAssertEqual(label(9999, 10000, 8, 10), "99.9%")
+        XCTAssertEqual(label(0, 1, 0, 1, atEnd: true), "100%")
+    }
+
+    func testLegacyProgressAndFractionRoundTrip() throws {
+        let data = Data(#"{"chapterIndex":6,"chapterId":"88","chapterTitle":"第七章","paragraph":14,"totalChapters":20}"#.utf8)
+        var saved = try JSONDecoder().decode(ReadingProgress.self, from: data)
+        XCTAssertEqual(saved.progressLabel, "30.0%")
+        saved.bookFraction = BookProgress.fraction(chapter: 6, total: 20, offset: 14, count: 20, atEnd: false)
+        let restored = try JSONDecoder().decode(ReadingProgress.self, from: JSONEncoder().encode(saved))
+        XCTAssertEqual(restored.progressLabel, "33.5%")
+        XCTAssertEqual(restored.paragraph, 14)
+    }
+
     private let book = BookMeta(id: "42", title: "春日", author: "甲", cover: "/42.jpg")
     private let progress = ReadingProgress(
         chapterIndex: 6, chapterId: "88", chapterTitle: "第七章", paragraph: 14, totalChapters: 20)
@@ -44,6 +67,10 @@ final class ReadingStateTests: XCTestCase {
         store.updateProgress(book, progress: progress)
         XCTAssertEqual(store.records[book.id], original)
         var next = progress
+        next.bookFraction = 0.335
+        store.updateProgress(book, progress: next)
+        XCTAssertEqual(store.records[book.id]?.lastReadAt, original.lastReadAt)
+        XCTAssertEqual(store.progress(for: book.id)?.progressLabel, "33.5%")
         next.paragraph += 1
         store.updateProgress(book, progress: next)
         XCTAssertEqual(store.progress(for: book.id), next)
