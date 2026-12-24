@@ -89,7 +89,9 @@ final class ReaderModel {
 
     func title(for chapter: Int) -> String {
         if let title = display[chapter]?.title { return title }
-        return catalog.indices.contains(chapter) ? catalog[chapter].title : ""
+        guard catalog.indices.contains(chapter) else { return "" }
+        let title = catalog[chapter].title
+        return simplified ? ChineseConverter.toSimplified(title) : title
     }
 
     var hasPrevious: Bool { position.chapter > 0 }

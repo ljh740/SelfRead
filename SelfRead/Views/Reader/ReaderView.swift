@@ -196,7 +196,7 @@ struct ReaderView: View {
     private func pageStyle(_ model: ReaderModel) -> PageStyle {
         PageStyle(fontSize: settings.fontSize, lineSpacing: settings.lineSpacing,
                   paragraphSpacing: settings.paragraphSpacing, font: settings.readerFont,
-                  fontVersion: FontManager.shared.version, textRevision: model.displayRevision, simplified: settings.useSimplified,
+                  fontVersion: FontManager.shared.version, textRevision: model.displayRevision,
                   theme: theme, mode: settings.pageMode)
     }
 

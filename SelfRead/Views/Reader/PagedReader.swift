@@ -12,7 +12,6 @@ struct PageStyle: Equatable {
     var fontVersion: Int
     /// 显示文字重新生成（简繁、屏蔽词）后变化，触发重新分页
     var textRevision = 0
-    var simplified: Bool
     var theme: ReaderTheme
     var mode: PageMode
 
@@ -314,17 +313,10 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
         return result
     }
 
-    private func chapterTitle(_ chapter: Int) -> String {
-        if let title = model.display[chapter]?.title { return title }
-        guard model.catalog.indices.contains(chapter) else { return "" }
-        let title = model.catalog[chapter].title
-        return style.simplified ? ChineseConverter.toSimplified(title) : title
-    }
-
     /// 正面页；page 为负数表示该章最后一页
     private func front(chapter: Int, page: Int) -> UIViewController {
         guard let layout = layout(for: chapter) else {
-            return LoadingPageController(chapter: chapter, toEnd: page < 0, style: style, title: chapterTitle(chapter))
+            return LoadingPageController(chapter: chapter, toEnd: page < 0, style: style, title: model.title(for: chapter))
         }
         let index = page < 0 ? layout.pages.count - 1 : min(page, layout.pages.count - 1)
         return PageContentController(
@@ -465,8 +457,13 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
             show(currentPosition)
             return
         }
-        guard completed, let current = pvc.viewControllers?.first else { return }
-        didShow(current)
+        guard let current = pvc.viewControllers?.first else { return }
+        if completed {
+            didShow(current)
+        } else if let loading = current as? LoadingPageController, model.display[loading.chapter] != nil {
+            // 手势取消时，补显示动画期间已经加载完成的正文。
+            startLoading(loading)
+        }
     }
 
     // MARK: 点击

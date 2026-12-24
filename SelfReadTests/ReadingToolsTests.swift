@@ -21,7 +21,7 @@ final class ReadingToolsTests: XCTestCase {
 
     func testBlockedParagraphKeepsPageRoundTrip() {
         let style = PageStyle(fontSize: 20, lineSpacing: 6, paragraphSpacing: 0.4, font: .system, fontVersion: 0,
-                              simplified: true, theme: .paper, mode: .slide)
+                              theme: .paper, mode: .slide)
         var paragraphs = (0..<60).map { "第\($0)段" + String(repeating: "正文内容", count: 12) }
         for i in [0, 7, 8, 20, 59] { paragraphs[i] = "" }
         let layout = Paginator.layout(title: "标题", paragraphs: paragraphs, size: CGSize(width: 320, height: 560), style: style)
