@@ -236,7 +236,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
     private var textRect: CGRect {
         let insets = view.safeAreaInsets
         let top = max(insets.top, 20) + 4
-        let bottom = max(insets.bottom, 12) + 46
+        let bottom = max(insets.bottom, 12) + ReaderFooter.height
         return CGRect(x: 24, y: top, width: view.bounds.width - 48, height: view.bounds.height - top - bottom)
     }
 
@@ -596,7 +596,8 @@ final class PageContentController: UIViewController {
             model: model, theme: style.theme, page: (chapter, page, pageCount)
         ))
         addChild(footer)
-        footer.view.frame = CGRect(x: textRect.minX, y: textRect.maxY + 8, width: textRect.width, height: 36)
+        footer.view.frame = CGRect(
+            x: textRect.minX, y: textRect.maxY, width: textRect.width, height: ReaderFooter.height)
         footer.view.backgroundColor = .clear
         footer.view.isUserInteractionEnabled = false
         view.addSubview(footer.view)

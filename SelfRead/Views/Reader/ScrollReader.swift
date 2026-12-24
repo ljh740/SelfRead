@@ -123,8 +123,6 @@ struct ScrollReader: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ReaderFooter(model: model, theme: theme)
                 .padding(.horizontal, 22)
-                .padding(.top, 8)
-                .padding(.bottom, 2)
                 .background(theme.background)
         }
         .onAppear { model.showScroll(endVisible: false) }

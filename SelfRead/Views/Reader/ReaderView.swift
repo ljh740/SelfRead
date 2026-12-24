@@ -717,6 +717,9 @@ struct FontPicker: View {
 
 /// 分页和滚动共用底栏。分页预加载的每一页按自己的章节和页码显示。
 struct ReaderFooter: View {
+    /// 单行信息及正文间距，分页和滚动共用同一高度。
+    static let height: CGFloat = 28
+
     let model: ReaderModel
     let theme: ReaderTheme
     var page: (chapter: Int, index: Int, count: Int)? = nil
@@ -728,34 +731,26 @@ struct ReaderFooter: View {
             BookProgress.fraction(chapter: $0.chapter, total: total, offset: $0.index,
                                   count: $0.count, atEnd: $0.index == $0.count - 1)
         } ?? model.scrollFraction
-        VStack(spacing: 2) {
-            HStack(spacing: 12) {
-                Text(model.display[chapter]?.title ?? model.currentTitle)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Group {
-                    if let page {
-                        Text("\(page.index + 1) / \(page.count)")
-                    } else {
-                        Text("第 \(chapter + 1) / \(total) 章")
-                    }
+        HStack(spacing: 12) {
+            Text(model.display[chapter]?.title ?? model.currentTitle)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 8) {
+                if let page {
+                    Text("\(page.index + 1) / \(page.count)")
+                } else {
+                    Text("第 \(chapter + 1) / \(total) 章")
                 }
-                .monospacedDigit()
-                .fixedSize()
-            }
-            .font(.system(size: 12))
-            .frame(height: 18)
-            HStack {
-                TimelineView(.everyMinute) { context in
-                    Text(context.date, style: .time)
-                }
-                Spacer()
+                Text("·").accessibilityHidden(true)
                 Text(BookProgress.label(fraction))
             }
-            .font(.system(size: 11).monospacedDigit())
-            .opacity(0.85)
-            .frame(height: 16)
+            .monospacedDigit()
+            .fixedSize(horizontal: true, vertical: false)
         }
         .lineLimit(1)
+        .font(.system(size: 12))
         .foregroundStyle(theme.secondary)
+        .padding(.top, 6)
+        .frame(height: Self.height)
     }
 }
