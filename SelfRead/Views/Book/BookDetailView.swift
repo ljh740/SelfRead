@@ -131,7 +131,8 @@ struct BookDetailView: View {
                 if inShelf {
                     library.removeFromShelf(meta.id)
                 } else {
-                    library.addToShelf(currentMeta, latestChapter: detail?.latestChapter)
+                    library.addToShelf(
+                        currentMeta, latestChapter: detail?.latestChapter, latestChapterId: detail?.latestChapterId)
                 }
             } label: {
                 Label(inShelf ? "已在书架" : "加入书架", systemImage: inShelf ? "checkmark" : "plus")
@@ -217,7 +218,8 @@ struct BookDetailView: View {
             detail = fresh
             state = .loaded
             if library.isInShelf(id) {
-                library.updateLatest(id, latestChapter: fresh.latestChapter, meta: fresh.meta)
+                library.updateLatest(
+                    id, latestChapter: fresh.latestChapter, latestChapterId: fresh.latestChapterId, meta: fresh.meta)
             }
         } catch {
             guard id == meta.id, !Task.isCancelled else { return }
@@ -244,7 +246,8 @@ struct CatalogPage: View {
                 }
             } else {
                 CatalogList(bookId: route.book.id, chapters: chapters,
-                            currentIndex: library.progress(for: route.book.id)?.chapterIndex) { index, paragraph in
+                    currentIndex: library.progress(for: route.book.id)?.index(in: chapters)
+                ) { index, paragraph in
                     app.openReader(route.book, chapterIndex: index, paragraph: paragraph)
                 }
             }

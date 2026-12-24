@@ -85,47 +85,78 @@ final class DownloadManager {
         let wasShelved = library.isInShelf(meta.id)
         var catalog = api.cachedCatalog(meta.id) ?? []
         if catalog.isEmpty { catalog = try await api.catalog(meta.id) }
+        try Task.checkCancellation()
         guard !wasShelved || library.isInShelf(meta.id) else { throw CancellationError() }
         let start: Int
         switch scope {
         case .all: start = 0
-        case .next50, .rest: start = min(library.progress(for: meta.id)?.chapterIndex ?? 0, max(catalog.count - 1, 0))
+        case .next50, .rest: start = library.progress(for: meta.id)?.index(in: catalog) ?? 0
         }
         var slice = Array(catalog[start...])
         if scope == .next50 { slice = Array(slice.prefix(50)) }
 
         if !wasShelved {
-            library.addToShelf(meta)
-            library.saveNow()
+            library.addToShelf(meta, latestChapter: catalog.last?.title, latestChapterId: catalog.last?.id)
         }
+        try library.persist()
         let cached = cachedCount(meta.id, slice)
         let job = Job(meta: meta, chapters: slice, done: cached, state: cached == slice.count ? .finished : .queued)
-        if let index = jobs.firstIndex(where: { $0.id == meta.id }) {
-            jobs[index] = job
+        var proposed = jobs
+        if let index = proposed.firstIndex(where: { $0.id == meta.id }) {
+            proposed[index] = job
         } else {
-            jobs.append(job)
+            proposed.append(job)
         }
-        save()
+        // 手动开始下载前先持久化，失败时沿用下载菜单的错误提示。
+        try file.write(proposed)
+        if activeRequest?.bookId == meta.id { activeRequest?.task.cancel() }
+        jobs = proposed
         startRunner()
     }
 
-    /// 书架检查到更新后，自动缓存新增章节；已有未完成任务时并入该任务
+    /// 书架的更新标记独立于阅读红点和目录缓存。只有清单保存成功才消费标记。
     func enqueueUpdates(for meta: BookMeta) async {
+        guard let record = library.records[meta.id], record.inShelf,
+            let previous = record.pendingUpdateFrom, let latest = record.latestChapter
+        else { return }
         let old = api.cachedCatalog(meta.id) ?? []
-        guard !old.isEmpty, let catalog = try? await api.catalog(meta.id) else { return }
-        guard library.isInShelf(meta.id) else { return }
-        let added = Self.newChapters(old: old, new: catalog)
-            .filter { !api.isChapterCached(bookId: meta.id, chapterId: $0.id) }
-        guard !added.isEmpty else { return }
-        if let index = jobs.firstIndex(where: { $0.id == meta.id && $0.state != .finished }) {
-            let existing = Set(jobs[index].chapters.map(\.id))
-            jobs[index].chapters += added.filter { !existing.contains($0.id) }
-        } else {
-            jobs.removeAll { $0.id == meta.id }
-            jobs.append(Job(meta: meta, chapters: added, done: 0, state: .queued))
+        do {
+            let catalog = try await api.catalog(meta.id)
+            guard !Task.isCancelled, let current = library.records[meta.id], current.inShelf,
+                current.pendingUpdateFrom == previous, current.latestChapter == latest,
+                current.latestChapterId == record.latestChapterId,
+                let end = catalog.lastIndex(where: { ref in
+                    if let id = record.latestChapterId { return ref.id == id }
+                    return ref.title == latest
+                })
+            else { return }
+            let start = catalog.lastIndex { $0.id == previous.id } ?? catalog.lastIndex { $0.title == previous.title }
+            let candidates: [ChapterRef]
+            if let start, start < end {
+                candidates = Array(catalog[(start + 1)...end].suffix(50))
+            } else {
+                // 原章节已被删除或更名时优先使用差集，无法比较时只补最新章。
+                let added = old.isEmpty ? [] : Self.newChapters(old: old, new: catalog)
+                candidates = added.isEmpty ? [catalog[end]] : added
+            }
+            let added = candidates.filter { !api.isChapterCached(bookId: meta.id, chapterId: $0.id) }
+            if !added.isEmpty {
+                var proposed = jobs
+                if let index = proposed.firstIndex(where: { $0.id == meta.id && $0.state != .finished }) {
+                    let existing = Set(proposed[index].chapters.map(\.id))
+                    proposed[index].chapters += added.filter { !existing.contains($0.id) }
+                } else {
+                    proposed.removeAll { $0.id == meta.id }
+                    proposed.append(Job(meta: meta, chapters: added, done: 0, state: .queued))
+                }
+                try file.write(proposed)
+                jobs = proposed
+                startRunner()
+            }
+            library.finishUpdateDownload(meta.id)
+        } catch {
+            NSLog("[Download] 新章节未入队，等待下次检查：%@", error.localizedDescription)
         }
-        save()
-        startRunner()
     }
 
     /// 新目录比旧目录多出的章节，最多 50 章，避免目录大改时触发整本下载
@@ -135,6 +166,7 @@ final class DownloadManager {
     }
 
     func pause(_ id: String) {
+        if activeRequest?.bookId == id { activeRequest?.task.cancel() }
         update(id) { if $0.state == .running || $0.state == .queued { $0.state = .paused } }
     }
 
@@ -158,7 +190,11 @@ final class DownloadManager {
     /// App 进入后台时暂停、回到前台时继续
     func setSuspended(_ value: Bool) {
         suspended = value
-        if !value { startRunner() }
+        if value {
+            activeRequest?.task.cancel()
+        } else {
+            startRunner()
+        }
     }
 
     // MARK: - 执行
@@ -203,15 +239,16 @@ final class DownloadManager {
                 return
             }
             let chapter = job.chapters[cursor]
+            let request = Task { [api] in
+                try Task.checkCancellation()
+                return try await api.chapter(bookId: id, chapterId: chapter.id, requirePersistence: true)
+            }
+            activeRequest = (id, request)
+            let result = await request.result
+            activeRequest = nil
+            guard !request.isCancelled, !suspended, self.job(for: id)?.state == .running else { return }
             do {
-                let request = Task { [api] in
-                    try Task.checkCancellation()
-                    return try await api.chapter(bookId: id, chapterId: chapter.id, requirePersistence: true)
-                }
-                activeRequest = (id, request)
-                defer { activeRequest = nil }
-                _ = try await request.value
-                guard self.job(for: id)?.state == .running else { return }
+                _ = try result.get()
                 failures = 0
                 cursor += 1
                 update(id) { $0.done = min($0.done + 1, $0.chapters.count) }
@@ -220,7 +257,6 @@ final class DownloadManager {
                 #endif
                 try? await Task.sleep(for: .milliseconds(300))
             } catch {
-                guard self.job(for: id)?.state == .running else { return }
                 if error is CocoaError {
                     update(id) { $0.state = .failed("章节保存失败：\(error.localizedDescription)") }
                     return

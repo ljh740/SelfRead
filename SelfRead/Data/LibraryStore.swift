@@ -10,6 +10,12 @@ struct ReadingProgress: Codable, Hashable {
     /// 旧记录缺少章内比例，按章首估算，重新阅读后补齐。
     var bookFraction: Double?
 
+    /// 目录插章或重排后按稳定章号定位，旧章被删除时才回退到邻近序号。
+    func index(in chapters: [ChapterRef]) -> Int? {
+        guard !chapters.isEmpty else { return nil }
+        return chapters.firstIndex { $0.id == chapterId } ?? min(max(0, chapterIndex), chapters.count - 1)
+    }
+
     var progressLabel: String {
         BookProgress.label(bookFraction ?? BookProgress.fraction(chapter: chapterIndex, total: totalChapters,
                                                                  offset: 0, count: 0, atEnd: false))
@@ -68,6 +74,9 @@ struct BookRecord: Codable, Hashable, Identifiable {
     var lastReadAt: Date?
     var progress: ReadingProgress?
     var latestChapter: String?
+    var latestChapterId: String?
+    /// 目录可能被详情页或阅读器提前刷新，独立保留待下载区间的起点。
+    var pendingUpdateFrom: ChapterRef?
     /// 检查到新章节、且尚未打开阅读
     var hasUpdate: Bool?
     /// 最近一次检查到新章节的时间
@@ -152,13 +161,16 @@ final class LibraryStore {
 
     func progress(for id: String) -> ReadingProgress? { records[id]?.progress }
 
-    func addToShelf(_ meta: BookMeta, latestChapter: String? = nil) {
+    func addToShelf(_ meta: BookMeta, latestChapter: String? = nil, latestChapterId: String? = nil) {
         var record = records[meta.id] ?? BookRecord(meta: meta, inShelf: false)
         let added = !record.inShelf
         record.meta = meta
         record.inShelf = true
         record.addedAt = record.addedAt ?? .now
-        if let latestChapter { record.latestChapter = latestChapter }
+        if let latestChapter, !latestChapter.isEmpty {
+            record.latestChapter = latestChapter
+            record.latestChapterId = latestChapterId
+        }
         records[meta.id] = record
         scheduleSave()
         if added { onShelfChange?(meta.id, true) }
@@ -166,6 +178,7 @@ final class LibraryStore {
 
     func removeFromShelf(_ id: String) {
         records[id]?.inShelf = false
+        records[id]?.pendingUpdateFrom = nil
         scheduleSave()
         onRemoval?(id)
         onShelfChange?(id, false)
@@ -179,17 +192,38 @@ final class LibraryStore {
         if wasShelved { onShelfChange?(id, false) }
     }
 
-    func updateLatest(_ id: String, latestChapter: String, meta: BookMeta? = nil) {
+    func updateLatest(_ id: String, latestChapter: String, latestChapterId: String? = nil, meta: BookMeta? = nil) {
         guard var record = records[id] else { return }
-        // 最新章节变化，且不是已读到的那一章，才算有更新（首次记录不算）
-        if let old = record.latestChapter, !latestChapter.isEmpty, old != latestChapter,
-           record.progress?.chapterTitle != latestChapter {
-            record.hasUpdate = true
-        }
-        if let old = record.latestChapter, !latestChapter.isEmpty, old != latestChapter { record.updatedAt = .now }
-        record.latestChapter = latestChapter
         if let meta { record.meta = meta }
+        if !latestChapter.isEmpty {
+            // 有可靠章号时，区分同名的新章和同一章改名。
+            let changed: Bool
+            if let oldID = record.latestChapterId, let latestChapterId {
+                changed = oldID != latestChapterId
+            } else {
+                changed = record.latestChapter != latestChapter
+            }
+            if let old = record.latestChapter, !old.isEmpty, changed {
+                let read =
+                    latestChapterId.map { $0 == record.progress?.chapterId }
+                    ?? (record.progress?.chapterTitle == latestChapter)
+                if !read { record.hasUpdate = true }
+                record.updatedAt = .now
+                if record.inShelf, record.pendingUpdateFrom == nil {
+                    record.pendingUpdateFrom = ChapterRef(id: record.latestChapterId ?? "", title: old)
+                }
+            }
+            if latestChapter != record.latestChapter || latestChapterId != nil {
+                record.latestChapterId = latestChapterId
+            }
+            record.latestChapter = latestChapter
+        }
         records[id] = record
+        scheduleSave()
+    }
+
+    func finishUpdateDownload(_ id: String) {
+        records[id]?.pendingUpdateFrom = nil
         scheduleSave()
     }
 

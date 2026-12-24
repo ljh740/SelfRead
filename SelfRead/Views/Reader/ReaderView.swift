@@ -381,7 +381,12 @@ struct ReaderView: View {
 
                 let inShelf = library.isInShelf(model.book.id)
                 Button {
-                    if inShelf { library.removeFromShelf(model.book.id) } else { library.addToShelf(model.book) }
+                    if inShelf {
+                        library.removeFromShelf(model.book.id)
+                    } else {
+                        let latest = model.catalog.last
+                        library.addToShelf(model.book, latestChapter: latest?.title, latestChapterId: latest?.id)
+                    }
                 } label: {
                     Image(systemName: inShelf ? "books.vertical.fill" : "plus")
                         .font(.body.weight(.semibold))

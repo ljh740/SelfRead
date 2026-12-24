@@ -65,7 +65,13 @@ final class WebEngine: NSObject, WKNavigationDelegate {
             let start = Date()
             idleRelease?.cancel()
             let webView = makeWebView()
-            defer { scheduleRelease() }
+            defer {
+                if Task.isCancelled && !manualBrowsing {
+                    webView.stopLoading()
+                    webView.loadHTMLString("", baseURL: nil)
+                }
+                scheduleRelease()
+            }
             let html = try await navigate(webView, to: request)
             if isShowingOverlay { hideOverlay() }
             await syncCookiesToURLSession()
@@ -132,10 +138,16 @@ final class WebEngine: NSObject, WKNavigationDelegate {
         let previous = tail
         let task = Task { @MainActor () async throws -> T in
             await previous?.value
+            try Task.checkCancellation()
             return try await op()
         }
         tail = Task { _ = try? await task.value }
-        return try await task.value
+        // 只取消本次导航，保证后续请求仍然按顺序访问共享 WebView。
+        return try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
     }
 
     // MARK: - WebView 生命周期
@@ -204,6 +216,7 @@ final class WebEngine: NSObject, WKNavigationDelegate {
         lastNavigationError = nil
         // 给旧文档打标记，区分“新页面已就绪”与“旧页面尚未离开”
         _ = try? await webView.evaluateJavaScript("window.__twOld = true; true", in: nil, contentWorld: .defaultClient)
+        try Task.checkCancellation()
         // 验证通过前浮层里显示的就是该页；隐藏时放回主窗口底层
         attachHidden(webView)
         webView.load(page.urlRequest)
@@ -228,6 +241,7 @@ final class WebEngine: NSObject, WKNavigationDelegate {
             // 调试：前 12 秒按“仍需验证”处理，让浮层真实弹出
             if elapsed < 12, UserDefaults.standard.bool(forKey: "debugForceOverlay") { state = "challenge" }
             #endif
+            try Task.checkCancellation()
             switch state {
             case "ready":
                 let html = try? await webView.evaluateJavaScript(

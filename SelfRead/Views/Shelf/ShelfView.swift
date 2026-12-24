@@ -205,10 +205,10 @@ struct ShelfView: View {
         defer { checking = false }
         for record in library.shelf {
             guard let detail = try? await app.api.book(record.id) else { continue }
-            let changed = record.latestChapter != nil && !detail.latestChapter.isEmpty
-                && record.latestChapter != detail.latestChapter
-            library.updateLatest(record.id, latestChapter: detail.latestChapter, meta: detail.meta)
-            if changed { await app.downloads.enqueueUpdates(for: detail.meta) }
+            library.updateLatest(
+                record.id, latestChapter: detail.latestChapter,
+                latestChapterId: detail.latestChapterId, meta: detail.meta)
+            await app.downloads.enqueueUpdates(for: detail.meta)
         }
         lastUpdateCheck = Date().timeIntervalSince1970
     }

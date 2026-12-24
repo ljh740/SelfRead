@@ -185,6 +185,99 @@ extension BookSourceTests {
         XCTAssertEqual(LibraryStore(fileURL: url).records[model.book.id]?.group, .finished)
     }
 
+    func testUpdateDistinguishesRenameFromNewChapterWithSameTitle() throws {
+        let (model, library, cache) = reader(FakeSource(chapters: refs))
+        let book = model.book
+        library.addToShelf(book, latestChapter: "开篇", latestChapterId: "1")
+        library.updateLatest(book.id, latestChapter: "序章", latestChapterId: "1")
+        XCTAssertNil(library.records[book.id]?.pendingUpdateFrom)
+        library.updateLatest(book.id, latestChapter: "序章", latestChapterId: "2")
+        try library.persist()
+        let restored = LibraryStore(fileURL: cache.directory.appending(path: "library.json"))
+        XCTAssertEqual(restored.records[book.id]?.pendingUpdateFrom?.id, "1")
+        XCTAssertEqual(restored.records[book.id]?.latestChapterId, "2")
+        XCTAssertEqual(restored.records[book.id]?.hasUpdate, true)
+    }
+
+    func testUpdatedCatalogDoesNotConsumePendingDownload() async throws {
+        let source = FakeSource(chapters: refs)
+        let (model, library, cache) = reader(source)
+        let book = model.book
+        let api = BookRepository(
+            registry: SourceRegistry(sources: [source]), client: FakeClient(),
+            cache: cache, shelfStore: cache, isShelved: library.isInShelf)
+        let dir = cache.directory.appending(path: "pending")
+        let manager = DownloadManager(api: api, library: library, fileURL: dir.appending(path: "jobs.json"))
+        manager.setSuspended(true)
+        library.addToShelf(book, latestChapter: refs[11].title)
+        library.updateLatest(book.id, latestChapter: refs[12].title, latestChapterId: "12")
+        library.updateLatest(book.id, latestChapter: refs[14].title, latestChapterId: "14")
+        library.clearUpdate(book.id)
+        _ = try await api.catalog(book.id)
+        await manager.enqueueUpdates(for: book)
+        XCTAssertNil(manager.job(for: book.id))
+        XCTAssertEqual(library.records[book.id]?.pendingUpdateFrom?.title, refs[11].title)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        await manager.enqueueUpdates(for: book)
+        XCTAssertEqual(manager.job(for: book.id)?.chapters.map(\.id), ["12", "13", "14"])
+        XCTAssertNil(library.records[book.id]?.pendingUpdateFrom)
+    }
+
+    func testPauseCancelsPendingWriteAndResumeRetries() async throws {
+        let gate = ChapterGate()
+        let source = FakeSource(chapters: [refs[0]], beforeChapter: { _ in await gate.pause() })
+        let (model, library, cache) = reader(source)
+        let api = BookRepository(
+            registry: SourceRegistry(sources: [source]), client: FakeClient(),
+            cache: cache, shelfStore: cache, isShelved: library.isInShelf)
+        let manager = DownloadManager(api: api, library: library, fileURL: cache.directory.appending(path: "jobs.json"))
+        try await manager.enqueue(model.book, scope: .all)
+        await gate.waitForRequest()
+        manager.pause(model.book.id)
+        XCTAssertEqual(manager.job(for: model.book.id)?.state, .paused)
+        await gate.release()
+        manager.resume(model.book.id)
+        for _ in 0..<100 where manager.job(for: model.book.id)?.isActive == true {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let requests = await gate.requests
+        XCTAssertEqual(requests, 2)
+        XCTAssertEqual(manager.job(for: model.book.id)?.state, .finished)
+    }
+
+    func testFailedSavesRetryUsingLatestState() async throws {
+        let (model, library, cache) = reader(FakeSource(chapters: refs))
+        let api = BookRepository(
+            registry: SourceRegistry(sources: [FakeSource(chapters: refs)]),
+            client: FakeClient(), cache: cache, shelfStore: cache, isShelved: library.isInShelf)
+        let dir = cache.directory.appending(path: "state")
+        let jobs = dir.appending(path: "jobs.json")
+        let books = dir.appending(path: "books.json")
+        let manager = DownloadManager(api: api, library: library, fileURL: jobs)
+        manager.setSuspended(true)
+        do {
+            try await manager.enqueue(model.book, scope: .all)
+            XCTFail("任务清单不可写时不应开始下载")
+        } catch is CocoaError {}
+        XCTAssertTrue(manager.jobs.isEmpty)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try await manager.enqueue(model.book, scope: .all)
+        // 清单目录消失，先暂停再取消，重试不得把暂停的旧任务写回。
+        try FileManager.default.removeItem(at: dir)
+        manager.pause(model.book.id)
+        manager.cancel(model.book.id)
+        let store = LibraryStore(fileURL: books)
+        store.addToShelf(model.book)
+        store.saveNow()
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for _ in 0..<100 where !FileManager.default.fileExists(atPath: jobs.path) {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        let restored = try JSONDecoder().decode([DownloadManager.Job].self, from: Data(contentsOf: jobs))
+        XCTAssertTrue(restored.isEmpty)
+        XCTAssertTrue(LibraryStore(fileURL: books).isInShelf(model.book.id))
+    }
+
     func testFailedOpenPreservesProgressAndRetryTarget() async throws {
         let (model, library, cache) = reader(FakeSource(chapters: refs, beforeChapter: { _ in throw EngineError.blocked }))
         let saved = ReadingProgress(chapterIndex: 6, chapterId: "6", chapterTitle: "第六章", paragraph: 1, totalChapters: 15)
@@ -214,6 +307,26 @@ extension BookSourceTests {
         XCTAssertEqual(reopened.position.chapter, 3)
         XCTAssertEqual(reopened.catalog[reopened.position.chapter].id, "3")
         reopened.retire()
+    }
+
+    func testDownloadStartsAtSavedChapterAfterReordering() async throws {
+        let (model, library, cache) = reader(FakeSource(chapters: refs))
+        let api = BookRepository(
+            registry: SourceRegistry(sources: [FakeSource(chapters: refs)]),
+            client: FakeClient(), cache: cache, shelfStore: cache, isShelved: library.isInShelf)
+        let manager = DownloadManager(api: api, library: library, fileURL: cache.directory.appending(path: "jobs.json"))
+        manager.setSuspended(true)
+        let saved = ReadingProgress(
+            chapterIndex: 2, chapterId: "3", chapterTitle: "第三章", paragraph: 0, totalChapters: 14)
+        library.updateProgress(model.book, progress: saved)
+        for scope in [DownloadManager.Scope.rest, .next50] {
+            try await manager.enqueue(model.book, scope: scope)
+            XCTAssertEqual(manager.job(for: model.book.id)?.chapters.first?.id, "3")
+        }
+        try await manager.enqueue(model.book, scope: .all)
+        XCTAssertEqual(manager.job(for: model.book.id)?.chapters.first?.id, "0")
+        XCTAssertEqual(saved.index(in: [refs[0]]), 0)
+        XCTAssertNil(saved.index(in: []))
     }
 
     func testLateAppendCannotReplaceJump() async {
