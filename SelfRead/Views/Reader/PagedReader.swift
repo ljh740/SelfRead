@@ -235,7 +235,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
     /// 正文区域：底部安全区上方留出章名和阅读进度
     private var textRect: CGRect {
         let insets = view.safeAreaInsets
-        let top = max(insets.top, 20) + 6
+        let top = max(insets.top, 20) + 4
         let bottom = max(insets.bottom, 12) + 46
         return CGRect(x: 24, y: top, width: view.bounds.width - 48, height: view.bounds.height - top - bottom)
     }

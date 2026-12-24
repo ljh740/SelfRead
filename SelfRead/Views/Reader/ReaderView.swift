@@ -46,8 +46,7 @@ struct ReaderView: View {
                     .transition(.opacity)
             }
         }
-        .statusBarHidden(!showMenu)
-        .persistentSystemOverlays(showMenu ? .automatic : .hidden)
+        .statusBarHidden(false)
         .preferredColorScheme(theme.isDark ? .dark : .light)
         .animation(.easeInOut(duration: 0.2), value: showMenu)
         .animation(.easeInOut(duration: 0.2), value: autoState)

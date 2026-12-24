@@ -119,6 +119,7 @@ struct ScrollReader: View {
             .padding(.horizontal, 22)
             .padding(.vertical, 12)
         }
+        .clipped()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ReaderFooter(model: model, theme: theme)
                 .padding(.horizontal, 22)
