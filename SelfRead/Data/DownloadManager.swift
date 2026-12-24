@@ -43,10 +43,16 @@ final class DownloadManager {
     /// 任务清单文件。只在任务增删或状态变化时写入，进度在恢复时按已缓存章节重算
     @ObservationIgnored private let file: StateFile
 
-    init(api: BookRepository, library: LibraryStore, fileURL: URL? = nil) {
+    @ObservationIgnored private let sleep: AsyncDelay
+
+    init(
+        api: BookRepository, library: LibraryStore, fileURL: URL? = nil,
+        sleep: @escaping AsyncDelay = { try await Task.sleep(for: $0) }
+    ) {
         self.api = api
         self.library = library
-        file = StateFile(url: fileURL ?? URL.applicationSupportDirectory.appending(path: "downloads.json"))
+        self.sleep = sleep
+        file = StateFile(url: fileURL ?? URL.applicationSupportDirectory.appending(path: "downloads.json"), sleep: sleep)
         library.onRemoval = { [weak self] id in self?.cancel(id) }
         restore()
         startRunner()
@@ -255,7 +261,7 @@ final class DownloadManager {
                 #if DEBUG || DEBUGHOOKS
                 if let job = self.job(for: id) { NSLog("[Download] %@ %d/%d", id, job.done, job.chapters.count) }
                 #endif
-                try? await Task.sleep(for: .milliseconds(300))
+                try? await sleep(.milliseconds(300))
             } catch {
                 if error is CocoaError {
                     update(id) { $0.state = .failed("章节保存失败：\(error.localizedDescription)") }
@@ -270,7 +276,7 @@ final class DownloadManager {
                     update(id) { $0.state = .failed("第「\(chapter.title)」章下载失败：\(error.localizedDescription)") }
                     return
                 }
-                try? await Task.sleep(for: .seconds(failures))
+                try? await sleep(.seconds(failures))
             }
         }
     }

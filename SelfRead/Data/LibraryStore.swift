@@ -118,8 +118,8 @@ final class LibraryStore {
         self.init(fileURL: dir.appending(path: "library.json"))
     }
 
-    init(fileURL: URL) {
-        file = StateFile(url: fileURL)
+    init(fileURL: URL, sleep: @escaping AsyncDelay = { try await Task.sleep(for: $0) }) {
+        file = StateFile(url: fileURL, sleep: sleep)
         records =
             file.read([String: BookRecord].self) { data in
                 // 单条记录损坏时保留其他可读书籍，原文件在下次写入前另存。
@@ -321,6 +321,9 @@ struct Recoverable<Value: Decodable>: Decodable {
     }
 }
 
+/// 延时策略由调用方提供，默认按真实时间等待。
+typealias AsyncDelay = @MainActor (Duration) async throws -> Void
+
 /// 原子保存书架、统计和下载清单。重试时重新读取内存状态，避免旧快照覆盖新操作。
 @MainActor
 final class StateFile {
@@ -329,7 +332,12 @@ final class StateFile {
     private var retryTask: Task<Void, Never>?
     private var delay = 2
 
-    init(url: URL) { self.url = url }
+    private let sleep: AsyncDelay
+
+    init(url: URL, sleep: @escaping AsyncDelay = { try await Task.sleep(for: $0) }) {
+        self.url = url
+        self.sleep = sleep
+    }
 
     func read<T: Decodable>(_ type: T.Type, recover: ((Data) throws -> T)? = nil) -> T? {
         do {
@@ -366,8 +374,8 @@ final class StateFile {
     func retry(_ error: Error, save: @escaping @MainActor () -> Void) {
         NSLog("[Storage] %@ 保存失败：%@", url.lastPathComponent, error.localizedDescription)
         guard retryTask == nil else { return }
-        retryTask = Task { [weak self, delay] in
-            do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+        retryTask = Task { [weak self, delay, sleep] in
+            do { try await sleep(.seconds(delay)) } catch { return }
             guard let self, !Task.isCancelled else { return }
             self.retryTask = nil
             self.delay = min(delay * 2, 60)
