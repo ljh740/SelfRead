@@ -77,9 +77,15 @@ final class DiskCache: @unchecked Sendable {
         return try? decoder.decode(type, from: data)
     }
 
-    func sizeInBytes() -> Int {
+    @concurrent
+    func sizeInBytes() async -> Int {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey])) ?? []
-        return files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+        var total = 0
+        for file in files {
+            if Task.isCancelled { break }
+            total += (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        }
+        return total
     }
 
     func clear() {

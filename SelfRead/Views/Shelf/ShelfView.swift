@@ -18,7 +18,9 @@ struct ShelfView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if library.shelf.isEmpty && library.recent.isEmpty {
+                let hasBooks = library.records.values.contains(where: \.inShelf)
+                let recent = groupFilter.isEmpty || !hasBooks ? library.recent : []
+                if !hasBooks && recent.isEmpty {
                     ContentUnavailableView {
                         Label("书架空空如也", systemImage: "books.vertical")
                     } description: {
@@ -29,7 +31,7 @@ struct ShelfView: View {
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
-                            if !library.shelf.isEmpty {
+                            if hasBooks {
                                 Picker("分组", selection: $groupFilter) {
                                     Text("全部").tag("")
                                     ForEach(ShelfGroup.allCases) { Text($0.name).tag($0.rawValue) }
@@ -47,11 +49,11 @@ struct ShelfView: View {
                                     list(books)
                                 }
                             }
-                            if !library.recent.isEmpty, groupFilter.isEmpty || library.shelf.isEmpty {
+                            if !recent.isEmpty {
                                 Text("最近阅读")
                                     .font(.title3.bold())
                                     .padding(.horizontal)
-                                list(library.recent)
+                                list(recent)
                             }
                         }
                         .padding(.vertical)
@@ -235,6 +237,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(ReaderSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
+    @State private var cacheRevision = 0
     @State private var cacheSize = 0
     @State private var shelfSize = 0
     @State private var confirmClearSite = false
@@ -284,7 +287,7 @@ struct SettingsView: View {
                     LabeledContent("其他章节缓存", value: ByteCountFormatter.string(fromByteCount: Int64(cacheSize), countStyle: .file))
                     Button("清除章节缓存", role: .destructive) {
                         app.cache.clear()
-                        cacheSize = app.cache.sizeInBytes()
+                        cacheRevision += 1
                     }
                 } header: {
                     Text("存储")
@@ -319,9 +322,13 @@ struct SettingsView: View {
                     Task { await app.engine.clearWebsiteData() }
                 }
             }
+            .task(id: cacheRevision) {
+                let size = await app.cache.sizeInBytes()
+                if !Task.isCancelled { cacheSize = size }
+            }
             .task {
-                cacheSize = app.cache.sizeInBytes()
-                shelfSize = app.shelfStore.sizeInBytes()
+                let size = await app.shelfStore.sizeInBytes()
+                if !Task.isCancelled { shelfSize = size }
             }
         }
     }
