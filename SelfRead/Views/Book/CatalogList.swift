@@ -20,7 +20,9 @@ struct CatalogList: View {
     private struct SearchKey: Equatable {
         var query: String
         var scope: Scope
-        var count: Int
+        var chapters: [ChapterRef]
+        var simplified: Bool
+        var rules: [BlockRule]
     }
 
     private var visibleIndices: [Int] {
@@ -92,20 +94,29 @@ struct CatalogList: View {
                     if scope == .title { Button(reversed ? "正序" : "倒序") { reversed.toggle() } }
                 }
             }
-            .task(id: chapters.count) {
+            .task(id: chapters) {
                 // 预先把章节名转为简体用于搜索（后台执行，几千章也不卡）
                 let source = chapters.map(\.title)
-                titles = await Task.detached(priority: .userInitiated) {
+                titles = []
+                let converted = await Task.detached(priority: .userInitiated) {
                     source.map(ChineseConverter.toSimplified)
                 }.value
+                guard !Task.isCancelled else { return }
+                titles = converted
             }
-            .task(id: SearchKey(query: scope == .content ? query : "", scope: scope, count: chapters.count)) {
+            .task(
+                id: SearchKey(
+                    query: scope == .content ? query : "", scope: scope, chapters: chapters,
+                    simplified: settings.useSimplified, rules: settings.blockRules)
+            ) {
                 guard scope == .content else { return }
+                content = ContentSearch()
                 // 输入停顿后再搜，关键词变化时上一次搜索随任务取消
                 if !query.isEmpty { try? await Task.sleep(for: .milliseconds(350)) }
                 guard !Task.isCancelled else { return }
                 await content.run(query, chapters: chapters, in: app.api.localChapters(bookId),
                                   filter: ParagraphFilter(rules: settings.blockRules), simplified: settings.useSimplified)
+                guard !Task.isCancelled else { return }
                 #if DEBUG || DEBUGHOOKS
                 NSLog("[Find] %@：%d 条，已搜 %d / 缓存 %d / 共 %d 章", query, content.hits.count, content.searched, content.available ?? -1, chapters.count)
                 if UserDefaults.standard.bool(forKey: "debugOpenFirst"), let hit = content.hits.last {

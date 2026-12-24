@@ -10,6 +10,7 @@ struct DiscoverView: View {
     @State private var state: LoadState = .idle
     /// 已加载内容对应的筛选条件；切换标签返回时条件未变则不重新加载
     @State private var loadedKey: String?
+    @State private var generation = 0
 
     private var source: any BookSource { app.currentSource }
     private var query: DiscoverQuery { selected ?? source.discover.defaultQuery }
@@ -103,6 +104,9 @@ struct DiscoverView: View {
     }
 
     private func reload() async {
+        // 切换筛选条件或下拉刷新时，旧请求不能占用新列表的加载状态。
+        generation += 1
+        state = .idle
         loadedKey = queryKey
         items = []
         page = 0
@@ -112,19 +116,20 @@ struct DiscoverView: View {
 
     private func loadMore() async {
         guard state != .loading, hasNext else { return }
-        let key = queryKey
+        let ticket = generation
         state = .loading
         do {
             let result = try await app.api.list(query, page: page + 1, source: source)
-            guard key == queryKey else { return }
+            guard ticket == generation else { return }
             let fresh = await result.items.prepared(simplified: app.settings.useSimplified)
-            let known = Set(items.map(\.id))
-            items += fresh.filter { !known.contains($0.id) }
+            guard ticket == generation else { return }
+            var known = Set(items.map(\.id))
+            items += fresh.filter { known.insert($0.id).inserted }
             page += 1
             hasNext = result.hasNext
             state = .loaded
         } catch {
-            guard key == queryKey else { return }
+            guard ticket == generation else { return }
             state = .failed(NetworkMonitor.shared.describe(error))
         }
     }
