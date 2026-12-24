@@ -52,9 +52,7 @@ struct BookDetailView: View {
         }
         .sheet(isPresented: $showSources) {
             SourceSheet(book: currentMeta) { book in
-                if library.records[meta.id] != nil {
-                    try await app.switchSource(from: currentMeta, to: book)
-                }
+                try await app.switchSource(from: currentMeta, to: book)
                 show(book)
             }
             .presentationDetents([.medium, .large])

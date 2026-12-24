@@ -83,6 +83,7 @@ final class AppModel {
 
     /// 把一本书换到另一个来源：先确认新来源的目录和对应章节都能读，再替换记录；失败时抛出错误，原记录不变
     func switchSource(from old: BookMeta, to new: BookMeta) async throws {
+        let routeID = readerRoute?.id
         let catalog = try await api.catalog(new.id)
         var progress: ReadingProgress?
         if let current = library.progress(for: old.id) {
@@ -103,7 +104,12 @@ final class AppModel {
             NSLog("[Source] %@ %@/%d -> %@ %@/%d", old.id, current.chapterTitle, current.paragraph,
                   new.id, catalog[index].title, paragraph)
             #endif
+        } else {
+            try await api.verifyFirstChapter(new.id, catalog: catalog)
         }
+        try Task.checkCancellation()
+        guard routeID == readerRoute?.id else { throw CancellationError() }
+        guard library.records[old.id] != nil || readerRoute?.book.id == old.id else { return }
         library.replace(old.id, with: new, progress: progress, latestChapter: api.cachedBook(new.id)?.latestChapter)
         stats.move(from: old.id, to: new)
         if readerRoute?.book.id == old.id { readerRoute?.book = new }

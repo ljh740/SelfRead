@@ -205,8 +205,20 @@ struct ReaderView: View {
     /// 换到另一个来源并从对应位置继续；失败时保持原样
     private func changeSource(to book: BookMeta) async throws {
         guard let old = model else { return }
+        let resumeSpeech = speech?.isActive == true && speech?.isPaused == false
+        let resumeAuto = autoState == .running
+        if resumeSpeech { speech?.pause() }
+        if resumeAuto { autoState = .paused }
         old.commitProgress()
-        try await app.switchSource(from: old.book, to: book)
+        do {
+            try await app.switchSource(from: old.book, to: book)
+        } catch {
+            if app.readerRoute?.id == route.id, old === model {
+                if resumeSpeech { speech?.resume() }
+                if resumeAuto { autoState = .running }
+            }
+            throw error
+        }
         speech?.stop()
         speech = nil
         autoState = .off
@@ -215,7 +227,8 @@ struct ReaderView: View {
                                blockRules: settings.blockRules)
         model = next
         showMenu = false
-        await next.start(chapterIndex: nil)
+        // 换源已生效，面板收起不应再中止新阅读器的加载。退出阅读器时由 close 停用。
+        await Task { await next.start(chapterIndex: nil) }.value
     }
 
     private func toggleMenu() {

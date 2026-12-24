@@ -40,6 +40,7 @@ final class MultiSourceTests: XCTestCase {
         XCTAssertEqual(ChapterMatcher.index(of: "番外", near: 99, in: catalog), 4)
         XCTAssertEqual(ChapterMatcher.Title("第一百零五章 上").number, 105)
         XCTAssertEqual(ChapterMatcher.Title("第十二回").number, 12)
+        XCTAssertNil(ChapterMatcher.Title("第" + String(repeating: "九", count: 32) + "章").number)
     }
 
     func testParagraphMatching() {

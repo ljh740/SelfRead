@@ -328,6 +328,16 @@ extension BookSourceTests {
         XCTAssertTrue(LibraryStore(fileURL: books).isInShelf(model.book.id))
     }
 
+    func testUnreadSourceRequiresReadableFirstChapter() async throws {
+        let source = FakeSource(chapters: refs, beforeChapter: { _ in throw EngineError.blocked })
+        let (api, _) = repository([source])
+        let catalog = try await api.catalog("fake.42")
+        do {
+            try await api.verifyFirstChapter("fake.42", catalog: catalog)
+            XCTFail("首章不可读时应拒绝换源")
+        } catch EngineError.blocked {}
+    }
+
     func testFailedOpenPreservesProgressAndRetryTarget() async throws {
         let (model, library, cache) = reader(FakeSource(chapters: refs, beforeChapter: { _ in throw EngineError.blocked }))
         let saved = ReadingProgress(chapterIndex: 6, chapterId: "6", chapterTitle: "第六章", paragraph: 1, totalChapters: 15)

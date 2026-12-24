@@ -47,7 +47,7 @@ enum ChapterMatcher {
             let units: [Character: Int] = ["十": 10, "百": 100, "千": 1000]
             // “一二三”这种逐位写法
             if text.count > 1, text.allSatisfy({ digits[$0] != nil }) {
-                return text.reduce(0) { $0 * 10 + digits[$1]! }
+                return Int(text.compactMap { digits[$0].map(String.init) }.joined())
             }
             var total = 0, section = 0, current = 0
             for character in text {

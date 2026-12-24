@@ -17,6 +17,7 @@ struct SourceSheet: View {
 
     @State private var statuses: [String: Status] = [:]
     @State private var switching: String?
+    @State private var switchTask: Task<Void, Never>?
     @State private var error: String?
 
     private var currentSource: String { BookID(book.id).source }
@@ -41,6 +42,7 @@ struct SourceSheet: View {
             }
             .disabled(switching != nil)
         }
+        .onDisappear { switchTask?.cancel() }
         .task {
             await withTaskGroup(of: Void.self) { group in
                 for source in app.sources.sources where source.id != currentSource {
@@ -107,7 +109,7 @@ struct SourceSheet: View {
     private func select(_ summary: BookSummary, source: String) {
         switching = source
         error = nil
-        Task {
+        switchTask = Task {
             do {
                 try await onSelect(summary.meta)
                 dismiss()

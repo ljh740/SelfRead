@@ -80,6 +80,12 @@ final class BookRepository {
         return list
     }
 
+    /// 未读书籍换源时也要验证正文，不能仅凭目录可用就替换原书。
+    func verifyFirstChapter(_ bookId: String, catalog: [ChapterRef]) async throws {
+        guard let first = catalog.first else { throw EngineError.parse("目录为空") }
+        _ = try await chapter(bookId: bookId, chapterId: first.id)
+    }
+
     /// 供后台全文搜索读取的本地章节
     func localChapters(_ bookId: String) -> LocalChapters {
         LocalChapters(bookId: bookId, stores: [shelfStore, cache], cleaner: registry.source(id: BookID(bookId).source)?.cleaner)
