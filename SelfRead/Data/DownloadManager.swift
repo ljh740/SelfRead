@@ -41,13 +41,12 @@ final class DownloadManager {
     @ObservationIgnored private var activeRequest: (bookId: String, task: Task<ChapterText, Error>)?
 
     /// 任务清单文件。只在任务增删或状态变化时写入，进度在恢复时按已缓存章节重算
-    @ObservationIgnored private let fileURL: URL
+    @ObservationIgnored private let file: StateFile
 
     init(api: BookRepository, library: LibraryStore, fileURL: URL? = nil) {
         self.api = api
         self.library = library
-        self.fileURL = fileURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: "downloads.json")
+        file = StateFile(url: fileURL ?? URL.applicationSupportDirectory.appending(path: "downloads.json"))
         library.onRemoval = { [weak self] id in self?.cancel(id) }
         restore()
         startRunner()
@@ -56,14 +55,15 @@ final class DownloadManager {
     // MARK: - 持久化
 
     private func save() {
-        guard let data = try? JSONEncoder().encode(jobs) else { return }
-        try? data.write(to: fileURL, options: .atomic)
+        do { try file.write(jobs) } catch { file.retry(error) { [weak self] in self?.save() } }
     }
 
     /// 恢复上次未完成的任务：执行中的重新排队，暂停和失败的保持原状，已完成的不再显示
     private func restore() {
-        guard let data = try? Data(contentsOf: fileURL),
-              let saved = try? JSONDecoder().decode([Job].self, from: data) else { return }
+        let saved =
+            file.read([Job].self) { data in
+                try JSONDecoder().decode([Recoverable<Job>].self, from: data).compactMap(\.value)
+            } ?? []
         jobs = saved.compactMap { saved in
             guard saved.state != .finished, library.isInShelf(saved.id) else { return nil }
             var job = saved

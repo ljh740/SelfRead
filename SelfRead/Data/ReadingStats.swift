@@ -19,7 +19,7 @@ final class ReadingStats {
 
     private(set) var data = Data()
 
-    @ObservationIgnored private let fileURL: URL
+    @ObservationIgnored private let file: StateFile
     @ObservationIgnored private var lastActivity: Date?
     @ObservationIgnored private var lastChapter: (book: String, chapter: Int)?
     @ObservationIgnored private var dirty = false
@@ -27,13 +27,9 @@ final class ReadingStats {
 
     static let idleLimit: TimeInterval = 120
 
-    init() {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        fileURL = dir.appending(path: "stats.json")
-        if let raw = try? Foundation.Data(contentsOf: fileURL),
-           let decoded = try? JSONDecoder().decode(Data.self, from: raw) {
-            data = decoded
-        }
+    init(fileURL: URL? = nil) {
+        file = StateFile(url: fileURL ?? URL.applicationSupportDirectory.appending(path: "stats.json"))
+        data = file.read(Data.self) ?? Data()
     }
 
     static func dayKey(_ date: Date) -> String {
@@ -83,10 +79,14 @@ final class ReadingStats {
     }
 
     func save() {
-        guard dirty, let raw = try? JSONEncoder().encode(data) else { return }
-        try? raw.write(to: fileURL, options: .atomic)
-        dirty = false
-        lastSave = .now
+        guard dirty else { return }
+        do {
+            try file.write(data)
+            dirty = false
+            lastSave = .now
+        } catch {
+            file.retry(error) { [weak self] in self?.save() }
+        }
     }
 
     // MARK: 查询

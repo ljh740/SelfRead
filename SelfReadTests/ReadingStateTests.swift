@@ -43,6 +43,19 @@ final class ReadingStateTests: XCTestCase {
         return (directory.appending(path: "library.json"), defaults)
     }
 
+    func testStatsRetryAfterFailedWriteWithoutNewActivity() throws {
+        let directory = try storage().0.deletingLastPathComponent().appending(path: "pending")
+        let url = directory.appending(path: "stats.json")
+        let stats = ReadingStats(fileURL: url)
+        stats.recordActivity(book: book, chapter: 0)
+        stats.tick(book: book, seconds: 5)
+        stats.save()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        stats.save()
+        XCTAssertEqual(ReadingStats(fileURL: url).data.books[book.id], 5)
+    }
+
     func testRemovingFromShelfPreservesRecentProgress() throws {
         let store = LibraryStore(fileURL: try storage().0)
         store.updateProgress(book, progress: progress)

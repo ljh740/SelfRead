@@ -85,7 +85,7 @@ struct BookRecord: Codable, Hashable, Identifiable {
 final class LibraryStore {
     private(set) var records: [String: BookRecord] = [:]
 
-    @ObservationIgnored private let fileURL: URL
+    @ObservationIgnored private let file: StateFile
     /// 书架变动回调（书籍 ID，是否在书架），用于迁移离线内容的存储位置
     @ObservationIgnored var onShelfChange: ((String, Bool) -> Void)?
     @ObservationIgnored var onRemoval: ((String) -> Void)?
@@ -98,11 +98,13 @@ final class LibraryStore {
     }
 
     init(fileURL: URL) {
-        self.fileURL = fileURL
-        if let data = try? Data(contentsOf: fileURL),
-           let decoded = try? JSONDecoder().decode([String: BookRecord].self, from: data) {
-            records = decoded
-        }
+        file = StateFile(url: fileURL)
+        records =
+            file.read([String: BookRecord].self) { data in
+                // 单条记录损坏时保留其他可读书籍，原文件在下次写入前另存。
+                let partial = try JSONDecoder().decode([String: Recoverable<BookRecord>].self, from: data)
+                return partial.compactMapValues(\.value)
+            } ?? [:]
     }
 
     var shelf: [BookRecord] {
@@ -251,7 +253,77 @@ final class LibraryStore {
     }
 
     func saveNow() {
-        guard let data = try? JSONEncoder().encode(records) else { return }
-        try? data.write(to: fileURL, options: .atomic)
+        guard saveTask != nil else { return }
+        do { try persist() } catch { file.retry(error) { [weak self] in self?.saveNow() } }
+    }
+
+    func persist() throws {
+        try file.write(records)
+        saveTask?.cancel()
+        saveTask = nil
+    }
+}
+
+/// 仅在完整文件解码失败后逐条恢复，未能恢复的内容仍在原文件中。
+struct Recoverable<Value: Decodable>: Decodable {
+    let value: Value?
+
+    init(from decoder: Decoder) {
+        value = try? Value(from: decoder)
+    }
+}
+
+/// 原子保存书架、统计和下载清单。重试时重新读取内存状态，避免旧快照覆盖新操作。
+@MainActor
+final class StateFile {
+    private let url: URL
+    private var preserveOriginal = false
+    private var retryTask: Task<Void, Never>?
+    private var delay = 2
+
+    init(url: URL) { self.url = url }
+
+    func read<T: Decodable>(_ type: T.Type, recover: ((Data) throws -> T)? = nil) -> T? {
+        do {
+            let data = try Data(contentsOf: url)
+            do {
+                return try JSONDecoder().decode(type, from: data)
+            } catch {
+                preserveOriginal = true
+                NSLog("[Storage] %@ 无法完整解码：%@", url.lastPathComponent, error.localizedDescription)
+                return try recover?(data)
+            }
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            preserveOriginal = true
+            NSLog("[Storage] %@ 读取失败：%@", url.lastPathComponent, error.localizedDescription)
+            return nil
+        }
+    }
+
+    func write<T: Encodable>(_ value: T) throws {
+        let data = try JSONEncoder().encode(value)
+        if preserveOriginal {
+            let backup = url.appendingPathExtension("recovery-" + UUID().uuidString)
+            try FileManager.default.copyItem(at: url, to: backup)
+            preserveOriginal = false
+        }
+        try data.write(to: url, options: .atomic)
+        retryTask?.cancel()
+        retryTask = nil
+        delay = 2
+    }
+
+    func retry(_ error: Error, save: @escaping @MainActor () -> Void) {
+        NSLog("[Storage] %@ 保存失败：%@", url.lastPathComponent, error.localizedDescription)
+        guard retryTask == nil else { return }
+        retryTask = Task { [weak self, delay] in
+            do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+            guard let self, !Task.isCancelled else { return }
+            self.retryTask = nil
+            self.delay = min(delay * 2, 60)
+            save()
+        }
     }
 }

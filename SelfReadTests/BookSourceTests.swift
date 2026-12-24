@@ -162,6 +162,29 @@ extension BookSourceTests {
         (0..<15).map { ChapterRef(id: String($0), title: "第\($0)章") }
     }
 
+    func testPartialLibraryRecoveryPreservesOriginal() throws {
+        let (model, _, cache) = reader(FakeSource())
+        let url = cache.directory.appending(path: "damaged.json")
+        let good = BookRecord(meta: model.book, inShelf: true)
+        let valid = try JSONSerialization.jsonObject(with: JSONEncoder().encode(good))
+        let original = try JSONSerialization.data(withJSONObject: [model.book.id: valid, "bad": 42])
+        try original.write(to: url)
+        let library = LibraryStore(fileURL: url)
+        XCTAssertTrue(library.isInShelf(model.book.id))
+        library.saveNow()
+        let unchanged = try Data(contentsOf: url)
+        XCTAssertEqual(unchanged, original)
+        library.move(model.book.id, to: .finished)
+        library.saveNow()
+        let files = try FileManager.default.contentsOfDirectory(at: cache.directory, includingPropertiesForKeys: nil)
+        guard let backup = files.first(where: { $0.lastPathComponent.hasPrefix("damaged.json.recovery-") }) else {
+            return XCTFail("应保留无法完整解码的原文件")
+        }
+        let preserved = try Data(contentsOf: backup)
+        XCTAssertEqual(preserved, original)
+        XCTAssertEqual(LibraryStore(fileURL: url).records[model.book.id]?.group, .finished)
+    }
+
     func testFailedOpenPreservesProgressAndRetryTarget() async throws {
         let (model, library, cache) = reader(FakeSource(chapters: refs, beforeChapter: { _ in throw EngineError.blocked }))
         let saved = ReadingProgress(chapterIndex: 6, chapterId: "6", chapterTitle: "第六章", paragraph: 1, totalChapters: 15)
