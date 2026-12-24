@@ -46,7 +46,6 @@ struct ReaderView: View {
                     .transition(.opacity)
             }
         }
-        .statusBarHidden(false)
         .preferredColorScheme(theme.isDark ? .dark : .light)
         .animation(.easeInOut(duration: 0.2), value: showMenu)
         .animation(.easeInOut(duration: 0.2), value: autoState)
@@ -722,27 +721,21 @@ struct ReaderFooter: View {
 
     let model: ReaderModel
     let theme: ReaderTheme
-    var page: (chapter: Int, index: Int, count: Int)? = nil
+    var page: ReaderModel.Page?
 
     var body: some View {
-        let total = model.catalog.count
         let chapter = page?.chapter ?? model.position.chapter
-        let fraction = page.map {
-            BookProgress.fraction(chapter: $0.chapter, total: total, offset: $0.index,
-                                  count: $0.count, atEnd: $0.index == $0.count - 1)
-        } ?? model.scrollFraction
         HStack(spacing: 12) {
-            Text(model.display[chapter]?.title ?? model.currentTitle)
-                .truncationMode(.tail)
+            Text(model.title(for: chapter))
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
                 if let page {
                     Text("\(page.index + 1) / \(page.count)")
                 } else {
-                    Text("第 \(chapter + 1) / \(total) 章")
+                    Text("第 \(chapter + 1) / \(model.catalog.count) 章")
                 }
                 Text("·").accessibilityHidden(true)
-                Text(BookProgress.label(fraction))
+                Text(BookProgress.label(model.bookFraction(for: page)))
             }
             .monospacedDigit()
             .fixedSize(horizontal: true, vertical: false)
