@@ -14,21 +14,15 @@ final class PageLayoutTests: XCTestCase {
         paragraphStarts: [10, 60, 150, 230, 330, 520]
     )
 
-    func testRoundTripIsStable() {
-        for page in layout.pages.indices {
-            let paragraph = layout.paragraph(forPage: page)
-            let restored = layout.page(forParagraph: paragraph)
-            // 第 4 页整页都在段 4 内，无法精确往返，退回到段 4 起点所在的第 3 页（只退一次，不会持续漂移）
-            if page == 4 { XCTAssertEqual(restored, 3); continue }
-            XCTAssertEqual(restored, page, "第 \(page) 页保存为段 \(paragraph) 后应恢复到同一页")
-        }
-    }
-
-    func testRepeatedRestoreDoesNotDrift() {
+    func testPageRoundTripAndRepeatedRestore() {
         for start in layout.pages.indices {
+            // 第 4 页没有段落起点，首次恢复会回到第 3 页，此后不应继续前移。
+            let expected = start == 4 ? 3 : start
             var page = start
-            for _ in 0..<5 { page = layout.page(forParagraph: layout.paragraph(forPage: page)) }
-            XCTAssertEqual(page, start == 4 ? 3 : start, "从第 \(start) 页反复恢复 5 次后不应持续前移")
+            for attempt in 1...5 {
+                page = layout.page(forParagraph: layout.paragraph(forPage: page))
+                XCTAssertEqual(page, expected, "从第 \(start) 页第 \(attempt) 次恢复时位置错误")
+            }
         }
     }
 }

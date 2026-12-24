@@ -164,6 +164,8 @@
         { "path": "MultiSourceTests.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
         { "path": "PageLayoutTests.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
         { "path": "ParsingBoundaryTests.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
+        { "path": "ReaderModelTests.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
+        { "path": "ReaderTestSupport.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
         { "path": "ReadingStateTests.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
         { "path": "ReadingToolsTests.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
         { "path": "ShubaSourceTests.swift", "target-membership": [ "SelfReadTests/compile-sources" ] },
