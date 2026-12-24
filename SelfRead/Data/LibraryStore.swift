@@ -98,7 +98,19 @@ final class LibraryStore {
     /// 书架变动回调（书籍 ID，是否在书架），用于迁移离线内容的存储位置
     @ObservationIgnored var onShelfChange: ((String, Bool) -> Void)?
     @ObservationIgnored var onRemoval: ((String) -> Void)?
+    /// 每本书只有最近打开的阅读器能提交进度，避免旧实例的延迟回调覆盖新记录。
+    @ObservationIgnored private var readers: [String: UUID] = [:]
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+
+    func beginReading(_ id: String, session: UUID) {
+        readers[id] = session
+    }
+
+    func isReading(_ id: String, session: UUID) -> Bool { readers[id] == session }
+
+    func endReading(_ id: String, session: UUID) {
+        if isReading(id, session: session) { readers[id] = nil }
+    }
 
     convenience init() {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -187,6 +199,7 @@ final class LibraryStore {
     func removeRecord(_ id: String) {
         let wasShelved = records[id]?.inShelf == true
         records[id] = nil
+        readers[id] = nil
         scheduleSave()
         onRemoval?(id)
         if wasShelved { onShelfChange?(id, false) }
@@ -238,6 +251,7 @@ final class LibraryStore {
             lastReadAt: old.lastReadAt, progress: progress ?? existing?.progress, latestChapter: latestChapter,
             updatedAt: old.updatedAt, group: old.group ?? existing?.group)
         records[oldId] = nil
+        readers[oldId] = nil
         scheduleSave()
         onRemoval?(oldId)
         if old.inShelf { onShelfChange?(oldId, false) }

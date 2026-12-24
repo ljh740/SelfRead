@@ -74,6 +74,7 @@ struct ReaderView: View {
                                     blockRules: settings.blockRules)
             self.model = model
             await model.start(chapterIndex: route.chapterIndex, paragraph: route.paragraph)
+            guard !Task.isCancelled else { return }
             #if DEBUG || DEBUGHOOKS
             let defaults = UserDefaults.standard
             if let id = defaults.string(forKey: "debugSwitchSource"), let source = app.sources.source(id: id) {
@@ -111,10 +112,9 @@ struct ReaderView: View {
         }
         .onDisappear {
             speech?.stop()
-            model?.followSpeech(nil)
             UIApplication.shared.isIdleTimerDisabled = false
             restoreSystemBrightness()
-            model?.commitProgress()
+            model?.close()
             library.saveNow()
             app.stats.endSession()
         }
@@ -287,7 +287,6 @@ struct ReaderView: View {
 
             Button {
                 speech.stop()
-                model?.followSpeech(nil)
             } label: {
                 Image(systemName: "xmark")
             }
@@ -430,7 +429,6 @@ struct ReaderView: View {
                 menuButton(speech?.isActive == true ? "停止听书" : "听书", icon: "headphones") {
                     if speech?.isActive == true {
                         speech?.stop()
-                        model.followSpeech(nil)
                     } else {
                         autoState = .off
                         let controller = speech ?? SpeechController(model: model, settings: settings)
@@ -444,7 +442,6 @@ struct ReaderView: View {
                         // 自动阅读与听书互斥：自动滚动会和朗读跟随抢滚动位置
                         if speech?.isActive == true {
                             speech?.stop()
-                            model.followSpeech(nil)
                         }
                         autoState = .running
                         showMenu = false

@@ -22,6 +22,8 @@ final class SpeechController {
     @ObservationIgnored private let settings: ReaderSettings
     @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
     @ObservationIgnored private lazy var delegate = Delegate(owner: self)
+    @ObservationIgnored private var speechTask: Task<Void, Never>?
+    @ObservationIgnored private var activeUtterance: AVSpeechUtterance?
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
     @ObservationIgnored private var interruptionObserver: NSObjectProtocol?
 
@@ -53,6 +55,19 @@ final class SpeechController {
         guard !isActive else { return }
         isActive = true
         isPaused = false
+        model.onNavigation = { [weak self] phase in
+            guard let self, self.isActive else { return }
+            switch phase {
+            case .loading:
+                self.cancelSpeech()
+                self.current = nil
+                self.model.followSpeech(nil)
+            case .ready:
+                self.speak(at: self.model.position)
+            case .failed:
+                self.stop()
+            }
+        }
         activateAudioSession()
         setupRemoteCommands()
         let position = model.position
@@ -61,17 +76,19 @@ final class SpeechController {
 
     func pause() {
         guard isActive, !isPaused else { return }
-        synthesizer.pauseSpeaking(at: .word)
         isPaused = true
+        speechTask?.cancel()
+        if activeUtterance != nil { synthesizer.pauseSpeaking(at: .word) }
         updateNowPlaying()
     }
 
     func resume() {
         guard isActive, isPaused else { return }
         isPaused = false
-        if synthesizer.isPaused {
+        if activeUtterance != nil, synthesizer.isPaused {
             synthesizer.continueSpeaking()
         } else if let current {
+            cancelSpeech()
             speak(at: current)
         }
         updateNowPlaying()
@@ -84,22 +101,24 @@ final class SpeechController {
         current = nil
         sleepTimer = .off
         sleepTask?.cancel()
-        synthesizer.stopSpeaking(at: .immediate)
+        cancelSpeech()
+        model.onNavigation = nil
+        model.followSpeech(nil)
         teardownRemoteCommands()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func nextChapter() {
         guard let current, model.catalog.indices.contains(current.chapter + 1) else { return }
-        synthesizer.stopSpeaking(at: .immediate)
+        cancelSpeech()
         speak(at: ReadPosition(chapter: current.chapter + 1, paragraph: -1))
     }
 
     /// 语速、音色变化后从当前段重新朗读
     func restartCurrentParagraph() {
         guard isActive, let current else { return }
-        synthesizer.stopSpeaking(at: .immediate)
-        if !isPaused { speak(at: current) }
+        cancelSpeech()
+        speak(at: current)
     }
 
     func setSleepTimer(_ timer: SleepTimer) {
@@ -116,16 +135,30 @@ final class SpeechController {
 
     // MARK: 朗读
 
+    private func cancelSpeech() {
+        speechTask?.cancel()
+        speechTask = nil
+        activeUtterance = nil
+        synthesizer.stopSpeaking(at: .immediate)
+    }
+
     private func speak(at position: ReadPosition) {
-        Task {
+        guard isActive else { return }
+        speechTask?.cancel()
+        // 暂停时保留待播放目标，恢复时从该位置继续。
+        current = position
+        guard !isPaused else { return }
+        speechTask = Task {
+            guard !Task.isCancelled else { return }
             // 章节未加载则先加载（会走缓存）
             if model.display[position.chapter] == nil {
                 do { try await model.load(position.chapter) } catch {
+                    guard !Task.isCancelled else { return }
                     stop()
                     return
                 }
             }
-            guard isActive, let chapter = model.display[position.chapter] else { return }
+            guard !Task.isCancelled, isActive, !isPaused, let chapter = model.display[position.chapter] else { return }
             // 跳过被屏蔽的空段落
             var position = position
             while chapter.paragraphs.indices.contains(position.paragraph), chapter.paragraphs[position.paragraph].isEmpty {
@@ -146,7 +179,9 @@ final class SpeechController {
             NSLog("[Speech] 朗读 %d/%d：%@", position.chapter, position.paragraph, String(text.prefix(20)))
             #endif
             updateNowPlaying()
-            synthesizer.speak(makeUtterance(text))
+            let utterance = makeUtterance(text)
+            activeUtterance = utterance
+            synthesizer.speak(utterance)
         }
     }
 
@@ -160,8 +195,11 @@ final class SpeechController {
         return utterance
     }
 
-    fileprivate func utteranceFinished() {
-        guard isActive, !isPaused, let current else { return }
+    private func utteranceFinished(_ utterance: AVSpeechUtterance) {
+        // 停止后已入队的旧回调不能推进下一次朗读。
+        guard utterance === activeUtterance, isActive, let current else { return }
+        activeUtterance = nil
+        guard !isPaused else { return }
         speak(at: ReadPosition(chapter: current.chapter, paragraph: current.paragraph + 1))
     }
 
@@ -180,12 +218,9 @@ final class SpeechController {
         try? session.setCategory(.playback, mode: .spokenAudio)
         try? session.setActive(true)
         interruptionObserver = NotificationCenter.default.addObserver(
-            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
-        ) { [weak self] note in
-            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-            MainActor.assumeIsolated {
-                if raw == AVAudioSession.InterruptionType.began.rawValue { self?.pause() }
-            }
+            forName: AVAudioSession.didBecomeInactiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.pause() }
         }
     }
 
@@ -222,11 +257,14 @@ final class SpeechController {
 
     /// AVSpeechSynthesizerDelegate 桥接（回调在主线程）
     private final class Delegate: NSObject, AVSpeechSynthesizerDelegate {
-        weak var owner: SpeechController?
-        init(owner: SpeechController) { self.owner = owner }
+        private let finish: @MainActor @Sendable (AVSpeechUtterance) -> Void
+
+        init(owner: SpeechController) {
+            finish = { [weak owner] utterance in owner?.utteranceFinished(utterance) }
+        }
 
         func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-            Task { @MainActor [weak owner] in owner?.utteranceFinished() }
+            Task { @MainActor [finish] in finish(utterance) }
         }
     }
 }

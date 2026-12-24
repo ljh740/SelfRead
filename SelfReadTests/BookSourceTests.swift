@@ -162,6 +162,39 @@ extension BookSourceTests {
         (0..<15).map { ChapterRef(id: String($0), title: "第\($0)章") }
     }
 
+    func testLateJumpAndCloseCannotOverwriteReopenedReader() async {
+        let gate = ChapterGate()
+        let source = FakeSource(
+            chapters: refs,
+            beforeChapter: { id in
+                if id == "4" { await gate.pause() }
+            })
+        let (old, library, cache) = reader(source)
+        await old.start(chapterIndex: 0)
+        let jump = Task { await old.openChapter(4) }
+        await gate.waitForRequest()
+        let api = BookRepository(
+            registry: SourceRegistry(sources: [source]), client: FakeClient(),
+            cache: cache, shelfStore: cache, isShelved: library.isInShelf)
+        let current = ReaderModel(book: old.book, api: api, library: library, simplified: false)
+        await current.start(chapterIndex: 10)
+        await gate.release()
+        await jump.value
+        old.close()
+        XCTAssertEqual(library.progress(for: current.book.id)?.chapterId, "10")
+        await current.openChapter(11)
+        current.close()
+        XCTAssertEqual(library.progress(for: current.book.id)?.chapterId, "11")
+    }
+
+    func testShortenedChapterClampsOldPosition() async {
+        let (model, library, _) = reader(FakeSource(chapters: refs))
+        await model.start(chapterIndex: 0, paragraph: 999)
+        XCTAssertEqual(model.position.paragraph, 1)
+        XCTAssertEqual(library.progress(for: model.book.id)?.paragraph, 1)
+        model.close()
+    }
+
     func testPartialLibraryRecoveryPreservesOriginal() throws {
         let (model, _, cache) = reader(FakeSource())
         let url = cache.directory.appending(path: "damaged.json")
@@ -183,6 +216,23 @@ extension BookSourceTests {
         let preserved = try Data(contentsOf: backup)
         XCTAssertEqual(preserved, original)
         XCTAssertEqual(LibraryStore(fileURL: url).records[model.book.id]?.group, .finished)
+    }
+
+    func testCloseDuringJumpKeepsLastReadableChapter() async {
+        let gate = ChapterGate()
+        let (model, library, _) = reader(
+            FakeSource(
+                chapters: refs,
+                beforeChapter: { id in
+                    if id == "4" { await gate.pause() }
+                }))
+        await model.start(chapterIndex: 0)
+        let jump = Task { await model.openChapter(4) }
+        await gate.waitForRequest()
+        model.close()
+        await gate.release()
+        await jump.value
+        XCTAssertEqual(library.progress(for: model.book.id)?.chapterId, "0")
     }
 
     func testUpdateDistinguishesRenameFromNewChapterWithSameTitle() throws {
@@ -327,6 +377,28 @@ extension BookSourceTests {
         XCTAssertEqual(manager.job(for: model.book.id)?.chapters.first?.id, "0")
         XCTAssertEqual(saved.index(in: [refs[0]]), 0)
         XCTAssertNil(saved.index(in: []))
+    }
+
+    func testOnlyLatestNavigationResumesSpeech() async {
+        let gate = ChapterGate()
+        let (model, _, _) = reader(
+            FakeSource(
+                chapters: refs,
+                beforeChapter: { id in
+                    if id == "4" { await gate.pause() }
+                }))
+        await model.start(chapterIndex: 0)
+        var phases: [ReaderModel.Phase] = []
+        model.onNavigation = { phases.append($0) }
+        let first = Task { await model.openChapter(4) }
+        await gate.waitForRequest()
+        XCTAssertEqual(phases, [.loading])
+        await model.openChapter(10)
+        await gate.release()
+        await first.value
+        XCTAssertEqual(phases, [.loading, .loading, .ready])
+        XCTAssertEqual(model.position.chapter, 10)
+        model.retire()
     }
 
     func testLateAppendCannotReplaceJump() async {
