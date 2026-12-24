@@ -52,7 +52,7 @@ final class DownloadManagerTests: XCTestCase {
     func testNewChaptersOnlyContainsAddedOnes() {
         XCTAssertEqual(DownloadManager.newChapters(old: chapters(1...3), new: chapters(1...5)).map(\.id), ["4", "5"])
         XCTAssertTrue(DownloadManager.newChapters(old: chapters(1...3), new: chapters(1...3)).isEmpty)
-        XCTAssertEqual(DownloadManager.newChapters(old: chapters(1...1), new: chapters(1...200)).count, 50)
+        XCTAssertEqual(DownloadManager.newChapters(old: chapters(1...1), new: chapters(1...200)), chapters(151...200))
     }
 
     func testRestoresUnfinishedJobs() throws {

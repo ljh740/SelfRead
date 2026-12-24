@@ -36,9 +36,8 @@ final class DownloadManager {
 
     @ObservationIgnored private let api: BookRepository
     @ObservationIgnored private let library: LibraryStore
-    @ObservationIgnored private var runner: Task<Void, Never>?
+    @ObservationIgnored private var runner: (bookId: String, task: Task<Void, Never>)?
     @ObservationIgnored private var suspended = false
-    @ObservationIgnored private var activeRequest: (bookId: String, task: Task<ChapterText, Error>)?
 
     /// 任务清单文件。只在任务增删或状态变化时写入，进度在恢复时按已缓存章节重算
     @ObservationIgnored private let file: StateFile
@@ -115,7 +114,7 @@ final class DownloadManager {
         }
         // 手动开始下载前先持久化，失败时沿用下载菜单的错误提示。
         try file.write(proposed)
-        if activeRequest?.bookId == meta.id { activeRequest?.task.cancel() }
+        if runner?.bookId == meta.id { runner?.task.cancel() }
         jobs = proposed
         startRunner()
     }
@@ -165,14 +164,14 @@ final class DownloadManager {
         }
     }
 
-    /// 新目录比旧目录多出的章节，最多 50 章，避免目录大改时触发整本下载
+    /// 新目录比旧目录多出的章节，取最近 50 章，避免目录大改时触发整本下载
     nonisolated static func newChapters(old: [ChapterRef], new: [ChapterRef], limit: Int = 50) -> [ChapterRef] {
         let known = Set(old.map(\.id))
-        return Array(new.filter { !known.contains($0.id) }.prefix(limit))
+        return Array(new.filter { !known.contains($0.id) }.suffix(limit))
     }
 
     func pause(_ id: String) {
-        if activeRequest?.bookId == id { activeRequest?.task.cancel() }
+        if runner?.bookId == id { runner?.task.cancel() }
         update(id) { if $0.state == .running || $0.state == .queued { $0.state = .paused } }
     }
 
@@ -183,7 +182,7 @@ final class DownloadManager {
 
     func cancel(_ id: String) {
         guard job(for: id) != nil else { return }
-        if activeRequest?.bookId == id { activeRequest?.task.cancel() }
+        if runner?.bookId == id { runner?.task.cancel() }
         jobs.removeAll { $0.id == id }
         save()
     }
@@ -197,7 +196,7 @@ final class DownloadManager {
     func setSuspended(_ value: Bool) {
         suspended = value
         if value {
-            activeRequest?.task.cancel()
+            runner?.task.cancel()
         } else {
             startRunner()
         }
@@ -213,26 +212,26 @@ final class DownloadManager {
     }
 
     private func startRunner() {
-        guard runner == nil else { return }
-        runner = Task { [weak self] in
-            await self?.run()
-            self?.runner = nil
+        guard runner == nil, !suspended,
+              let id = jobs.first(where: { $0.state == .queued || $0.state == .running })?.id else { return }
+        // 每本书共用一个可取消任务，暂停时同时中止请求、重试延时和断网等待。
+        let task = Task { [weak self] in
+            guard let self else { return }
+            if !Task.isCancelled {
+                self.update(id) { $0.state = .running }
+                await self.download(id)
+            }
+            self.runner = nil
+            self.startRunner()
         }
-    }
-
-    private func run() async {
-        while !suspended, let index = jobs.firstIndex(where: { $0.state == .queued || $0.state == .running }) {
-            let id = jobs[index].id
-            update(id) { $0.state = .running }
-            await download(id)
-        }
+        runner = (id, task)
     }
 
     private func download(_ id: String) async {
         var failures = 0
         // 游标只在本轮有效，恢复任务时重新核对缓存。追加章节仍在同一轮处理。
         var cursor = 0
-        while !suspended, let job = job(for: id), job.state == .running {
+        while !Task.isCancelled, let job = job(for: id), job.state == .running {
             while cursor < job.chapters.count,
                   api.isChapterCached(bookId: id, chapterId: job.chapters[cursor].id) {
                 cursor += 1
@@ -245,16 +244,9 @@ final class DownloadManager {
                 return
             }
             let chapter = job.chapters[cursor]
-            let request = Task { [api] in
-                try Task.checkCancellation()
-                return try await api.chapter(bookId: id, chapterId: chapter.id, requirePersistence: true)
-            }
-            activeRequest = (id, request)
-            let result = await request.result
-            activeRequest = nil
-            guard !request.isCancelled, !suspended, self.job(for: id)?.state == .running else { return }
             do {
-                _ = try result.get()
+                _ = try await api.chapter(bookId: id, chapterId: chapter.id, requirePersistence: true)
+                guard !Task.isCancelled else { return }
                 failures = 0
                 cursor += 1
                 update(id) { $0.done = min($0.done + 1, $0.chapters.count) }
@@ -263,6 +255,7 @@ final class DownloadManager {
                 #endif
                 try? await sleep(.milliseconds(300))
             } catch {
+                guard !Task.isCancelled else { return }
                 if error is CocoaError {
                     update(id) { $0.state = .failed("章节保存失败：\(error.localizedDescription)") }
                     return
