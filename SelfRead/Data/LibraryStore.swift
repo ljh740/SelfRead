@@ -64,6 +64,7 @@ final class LibraryStore {
     @ObservationIgnored private let fileURL: URL
     /// 书架变动回调（书籍 ID，是否在书架），用于迁移离线内容的存储位置
     @ObservationIgnored var onShelfChange: ((String, Bool) -> Void)?
+    @ObservationIgnored var onRemoval: ((String) -> Void)?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     convenience init() {
@@ -127,18 +128,20 @@ final class LibraryStore {
 
     func addToShelf(_ meta: BookMeta, latestChapter: String? = nil) {
         var record = records[meta.id] ?? BookRecord(meta: meta, inShelf: false)
+        let added = !record.inShelf
         record.meta = meta
         record.inShelf = true
         record.addedAt = record.addedAt ?? .now
         if let latestChapter { record.latestChapter = latestChapter }
         records[meta.id] = record
         scheduleSave()
-        onShelfChange?(meta.id, true)
+        if added { onShelfChange?(meta.id, true) }
     }
 
     func removeFromShelf(_ id: String) {
         records[id]?.inShelf = false
         scheduleSave()
+        onRemoval?(id)
         onShelfChange?(id, false)
     }
 
@@ -146,6 +149,7 @@ final class LibraryStore {
         let wasShelved = records[id]?.inShelf == true
         records[id] = nil
         scheduleSave()
+        onRemoval?(id)
         if wasShelved { onShelfChange?(id, false) }
     }
 
@@ -175,6 +179,7 @@ final class LibraryStore {
             updatedAt: old.updatedAt, group: old.group ?? existing?.group)
         records[oldId] = nil
         scheduleSave()
+        onRemoval?(oldId)
         if old.inShelf { onShelfChange?(oldId, false) }
         if inShelf { onShelfChange?(meta.id, true) }
     }

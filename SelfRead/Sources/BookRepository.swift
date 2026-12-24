@@ -75,6 +75,7 @@ final class BookRepository {
     func catalog(_ bookId: String) async throws -> [ChapterRef] {
         let (source, raw) = try resolve(bookId)
         let list = try await source.catalog(raw, client: client)
+        guard !list.isEmpty else { throw EngineError.parse("目录为空") }
         store(for: bookId).save(list, as: "catalog-\(bookId)")
         return list
     }
@@ -88,15 +89,20 @@ final class BookRepository {
 
     func isChapterCached(bookId: String, chapterId: String) -> Bool {
         let key = "chapter-\(bookId)-\(chapterId)"
-        return shelfStore.contains(key) || cache.contains(key)
+        return shelfStore.contains(key) || (!isShelved(bookId) && cache.contains(key))
     }
 
     func cachedChapter(bookId: String, chapterId: String) -> ChapterText? {
         load(ChapterText.self, key: "chapter-\(bookId)-\(chapterId)")
     }
 
-    func chapter(bookId: String, chapterId: String) async throws -> ChapterText {
+    func chapter(bookId: String, chapterId: String, requirePersistence: Bool = false) async throws -> ChapterText {
+        let key = "chapter-\(bookId)-\(chapterId)"
         let cached = cachedChapter(bookId: bookId, chapterId: chapterId)
+        // 迁移中断时普通缓存仍可阅读，但离线下载必须确认已写入书架存储。
+        if requirePersistence, let cached, !shelfStore.contains(key) {
+            try shelfStore.write(cached, as: key)
+        }
         // 数据源已移除时，缓存过的章节仍可阅读
         if let cached, registry.source(id: BookID(bookId).source) == nil { return cached }
         let (source, raw) = try resolve(bookId)
@@ -123,7 +129,13 @@ final class BookRepository {
             paragraphs: paragraphs, prevId: page.prevId, nextId: page.nextId,
             cleanVersion: cleaner.version
         )
-        store(for: bookId).save(chapter, as: "chapter-\(bookId)-\(chapterId)")
+        if requirePersistence {
+            try Task.checkCancellation()
+            guard isShelved(bookId) else { throw CancellationError() }
+            try shelfStore.write(chapter, as: key)
+        } else {
+            store(for: bookId).save(chapter, as: key)
+        }
         return chapter
     }
 }

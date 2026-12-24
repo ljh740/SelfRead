@@ -45,11 +45,19 @@ final class AppModel {
         engine = WebEngine(sites: sources.sites)
         _ = NetworkMonitor.shared  // 尽早开始监听网络状态
         // 加入书架：已缓存内容迁入持久存储；移出书架：迁回普通缓存
-        library.onShelfChange = { [cache, shelfStore] id, shelved in
-            if shelved { cache.moveBook(id, to: shelfStore) } else { shelfStore.moveBook(id, to: cache) }
+        let migrationKey = "shelfCacheMigrationV1"
+        library.onShelfChange = { [cache, shelfStore, defaults] id, shelved in
+            if shelved {
+                if !cache.moveBook(id, to: shelfStore) { defaults.removeObject(forKey: migrationKey) }
+            } else {
+                shelfStore.moveBook(id, to: cache)
+            }
         }
         // 首次升级：把已在书架的书迁入持久存储
-        for record in library.shelf { cache.moveBook(record.id, to: shelfStore) }
+        if !defaults.bool(forKey: migrationKey),
+           library.shelf.allSatisfy({ cache.moveBook($0.id, to: shelfStore) }) {
+            defaults.set(true, forKey: migrationKey)
+        }
     }
 
     /// 发现页使用的来源（记住上次选择）；搜索始终同时查所有来源
@@ -93,7 +101,6 @@ final class AppModel {
                   new.id, catalog[index].title, paragraph)
             #endif
         }
-        downloads.cancel(old.id)
         library.replace(old.id, with: new, progress: progress, latestChapter: api.cachedBook(new.id)?.latestChapter)
         stats.move(from: old.id, to: new)
         if readerRoute?.book.id == old.id { readerRoute?.book = new }

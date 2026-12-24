@@ -35,27 +35,41 @@ final class DiskCache: @unchecked Sendable {
     }
 
     /// 某本书的全部文件名（详情、目录、章节）
-    private func bookFiles(_ bookId: String) -> [String] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+    private func bookFiles(_ bookId: String) throws -> [String] {
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
         return names.filter {
             $0 == "book-\(bookId).json" || $0 == "catalog-\(bookId).json" || $0.hasPrefix("chapter-\(bookId)-")
         }
     }
 
     /// 把某本书的全部内容移动到另一个存储（已存在的同名文件以本存储为准覆盖）
-    func moveBook(_ bookId: String, to other: DiskCache) {
+    @discardableResult
+    func moveBook(_ bookId: String, to other: DiskCache) -> Bool {
         let fm = FileManager.default
-        for name in bookFiles(bookId) {
-            let source = directory.appending(path: name)
-            let target = other.directory.appending(path: name)
-            try? fm.removeItem(at: target)
-            try? fm.moveItem(at: source, to: target)
+        do {
+            for name in try bookFiles(bookId) {
+                let source = directory.appending(path: name)
+                let target = other.directory.appending(path: name)
+                if fm.fileExists(atPath: target.path) {
+                    _ = try fm.replaceItemAt(target, withItemAt: source)
+                } else {
+                    try fm.moveItem(at: source, to: target)
+                }
+            }
+            return true
+        } catch {
+            NSLog("[Cache] 迁移失败：%@", error.localizedDescription)
+            return false
         }
     }
 
+    func write<T: Encodable>(_ value: T, as key: String) throws {
+        try encoder.encode(value).write(to: file(key), options: .atomic)
+    }
+
     func save<T: Encodable>(_ value: T, as key: String) {
-        guard let data = try? encoder.encode(value) else { return }
-        try? data.write(to: file(key), options: .atomic)
+        do { try write(value, as: key) }
+        catch { NSLog("[Cache] 写入失败：%@", error.localizedDescription) }
     }
 
     func load<T: Decodable>(_ type: T.Type, from key: String) -> T? {

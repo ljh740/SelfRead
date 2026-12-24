@@ -5,6 +5,8 @@ import XCTest
 /// 用假网站验证：新增来源只需实现 BookSource，缓存、编号与清洗由框架处理
 private struct FakeSource: BookSource {
     let id = "fake"
+    var chapters: [ChapterRef]?
+    var beforeChapter: (@Sendable (String) async throws -> Void)?
     let site = SiteProfile(name: "测试站", origin: URL(string: "https://fake.example/")!)
     let discover = DiscoverOptions(ranks: [.init(id: "hot", title: "热门")], categories: [], statuses: [])
     let usesTraditional = false
@@ -25,11 +27,12 @@ private struct FakeSource: BookSource {
     }
 
     func catalog(_ bookId: String, client: any PageClient) async throws -> [ChapterRef] {
-        [ChapterRef(id: "a/1", title: bookId)]
+        chapters ?? [ChapterRef(id: "a/1", title: bookId)]
     }
 
     func chapter(bookId: String, chapterId: String, client: any PageClient) async throws -> RawChapter {
-        RawChapter(title: "第一章", text: "正文。\n测试站首发\n台湾小说网", prevId: nil, nextId: nil)
+        try await beforeChapter?(chapterId)
+        return RawChapter(title: "第一章", text: "正文。\n测试站首发\n台湾小说网", prevId: nil, nextId: nil)
     }
 
     private func summary(_ title: String) -> BookSummary {
@@ -118,5 +121,95 @@ final class BookSourceTests: XCTestCase {
         } catch EngineError.unknownSource(let id) {
             XCTAssertEqual(id, "gone")
         }
+    }
+}
+
+/// 控制章节返回顺序，避免竞态测试依赖网络和固定延时。
+private actor ChapterGate {
+    private var waiter: CheckedContinuation<Void, Never>?
+    private var ready: CheckedContinuation<Void, Never>?
+    private(set) var requests = 0
+
+    func pause() async {
+        requests += 1
+        guard requests == 1 else { return }
+        await withCheckedContinuation { continuation in
+            waiter = continuation
+            ready?.resume()
+        }
+    }
+
+    func waitForRequest() async {
+        if requests == 0 { await withCheckedContinuation { ready = $0 } }
+    }
+
+    func release() {
+        waiter?.resume()
+        waiter = nil
+    }
+}
+
+extension BookSourceTests {
+    private func reader(_ source: FakeSource) -> (ReaderModel, LibraryStore, DiskCache) {
+        let (api, cache) = repository([source])
+        let library = LibraryStore(fileURL: cache.directory.appending(path: "library.json"))
+        let book = BookMeta(id: "fake.42", title: "测试", author: "甲")
+        let model = ReaderModel(book: book, api: api, library: library, simplified: false)
+        return (model, library, cache)
+    }
+
+    private var refs: [ChapterRef] {
+        (0..<15).map { ChapterRef(id: String($0), title: "第\($0)章") }
+    }
+
+    func testFailedWriteCanBeRetriedAndRemovalCancelsDownload() async throws {
+        let (_, library, cache) = reader(FakeSource())
+        let book = BookMeta(id: "fake.42", title: "测试", author: "甲")
+        let storage = DiskCache(name: "DownloadTests." + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: storage.directory) }
+        let api = BookRepository(registry: SourceRegistry(sources: [FakeSource()]), client: FakeClient(),
+                                 cache: cache, shelfStore: storage, isShelved: library.isInShelf)
+        let manager = DownloadManager(api: api, library: library, fileURL: cache.directory.appending(path: "jobs.json"))
+        // 移除空目录模拟写盘失败，不依赖设备剩余空间。
+        try FileManager.default.removeItem(at: storage.directory)
+        try await manager.enqueue(book, scope: .all)
+        for _ in 0..<100 where manager.job(for: book.id)?.isActive == true {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        guard case .failed = manager.job(for: book.id)?.state else { return XCTFail("写入失败应停止下载") }
+        manager.clearFinished()
+        XCTAssertEqual(manager.job(for: book.id)?.done, 0)
+        try FileManager.default.createDirectory(at: storage.directory, withIntermediateDirectories: true)
+        manager.resume(book.id)
+        for _ in 0..<100 where manager.job(for: book.id)?.isActive == true {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(manager.job(for: book.id)?.state, .finished)
+        XCTAssertTrue(storage.contains("chapter-fake.42-a/1"))
+        library.removeFromShelf(book.id)
+        XCTAssertNil(manager.job(for: book.id))
+    }
+
+    func testRemovalDuringDownloadStopsPendingWrite() async throws {
+        let gate = ChapterGate()
+        let source = FakeSource(chapters: [refs[0]], beforeChapter: { _ in await gate.pause() })
+        let (_, library, cache) = reader(source)
+        let api = BookRepository(registry: SourceRegistry(sources: [source]), client: FakeClient(),
+                                 cache: cache, shelfStore: cache, isShelved: library.isInShelf)
+        let book = BookMeta(id: "fake.42", title: "测试", author: "甲")
+        let manager = DownloadManager(api: api, library: library, fileURL: cache.directory.appending(path: "jobs.json"))
+        try await manager.enqueue(book, scope: .all)
+        await gate.waitForRequest()
+        library.removeFromShelf(book.id)
+        // 后一个任务写入后，串行队列一定已经处理完旧请求。
+        let next = BookMeta(id: "fake.43", title: "另一本", author: "甲")
+        try await manager.enqueue(next, scope: .all)
+        await gate.release()
+        for _ in 0..<100 where manager.job(for: next.id)?.isActive == true {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(manager.job(for: next.id)?.state, .finished)
+        XCTAssertNil(manager.job(for: book.id))
+        XCTAssertFalse(cache.contains("chapter-fake.42-0"))
     }
 }

@@ -28,6 +28,7 @@ final class DownloadManagerTests: XCTestCase {
         cache.save(["占位"], as: "chapter-42-1")
         let api = BookRepository(client: SiteClient(solver: WebEngine()), cache: cache, shelfStore: cache) { _ in false }
         let library = LibraryStore(fileURL: directory.appending(path: "library.json"))
+        library.addToShelf(book)
         let file = directory.appending(path: "downloads.json")
         var finished = book
         finished.id = "43"
