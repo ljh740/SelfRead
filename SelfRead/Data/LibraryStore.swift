@@ -241,14 +241,15 @@ final class LibraryStore {
     }
 
     /// 换源：用新来源的记录替换原记录，保留书架状态与加入时间
-    func replace(_ oldId: String, with meta: BookMeta, progress: ReadingProgress?, latestChapter: String?) {
+    func replace(_ oldId: String, with meta: BookMeta, progress: ReadingProgress?, latestChapter: ChapterRef?) {
         guard oldId != meta.id, let old = records[oldId] else { return }
         let existing = records[meta.id]
         let inShelf = old.inShelf || existing?.inShelf == true
         records[meta.id] = BookRecord(
             meta: meta, inShelf: inShelf,
             addedAt: [old.addedAt, existing?.addedAt].compactMap { $0 }.min(),
-            lastReadAt: old.lastReadAt, progress: progress ?? existing?.progress, latestChapter: latestChapter,
+            lastReadAt: old.lastReadAt, progress: progress ?? existing?.progress,
+            latestChapter: latestChapter?.title, latestChapterId: latestChapter?.id,
             updatedAt: old.updatedAt, group: old.group ?? existing?.group)
         records[oldId] = nil
         readers[oldId] = nil

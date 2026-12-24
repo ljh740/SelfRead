@@ -61,7 +61,10 @@ final class MultiSourceTests: XCTestCase {
         let added = library.records["7"]?.addedAt
         library.onShelfChange = { changes.append("\($0)-\($1)") }
         let progress = ReadingProgress(chapterIndex: 3, chapterId: "x", chapterTitle: "第4章", paragraph: 5, totalChapters: 9)
-        library.replace("7", with: BookMeta(id: "shuba.1", title: "书", author: "甲", cover: nil), progress: progress, latestChapter: nil)
+        let latest = ChapterRef(id: "9", title: "第九章")
+        library.replace("7", with: BookMeta(id: "shuba.1", title: "书", author: "甲", cover: nil), progress: progress, latestChapter: latest)
+        XCTAssertEqual(library.shelf.first?.latestChapterId, latest.id)
+        XCTAssertEqual(library.shelf.first?.latestChapter, latest.title)
         XCTAssertEqual(library.shelf.map(\.id), ["shuba.1"])
         XCTAssertEqual(library.records["shuba.1"]?.addedAt, added)
         XCTAssertEqual(library.progress(for: "shuba.1"), progress)

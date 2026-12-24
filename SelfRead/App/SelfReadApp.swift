@@ -54,9 +54,12 @@ final class AppModel {
             }
         }
         // 首次升级：把已在书架的书迁入持久存储
-        if !defaults.bool(forKey: migrationKey),
-           library.shelf.allSatisfy({ cache.moveBook($0.id, to: shelfStore) }) {
-            defaults.set(true, forKey: migrationKey)
+        if !defaults.bool(forKey: migrationKey) {
+            var complete = true
+            for record in library.shelf {
+                if !cache.moveBook(record.id, to: shelfStore) { complete = false }
+            }
+            if complete { defaults.set(true, forKey: migrationKey) }
         }
     }
 
@@ -110,7 +113,7 @@ final class AppModel {
         try Task.checkCancellation()
         guard routeID == readerRoute?.id else { throw CancellationError() }
         guard library.records[old.id] != nil || readerRoute?.book.id == old.id else { return }
-        library.replace(old.id, with: new, progress: progress, latestChapter: api.cachedBook(new.id)?.latestChapter)
+        library.replace(old.id, with: new, progress: progress, latestChapter: catalog.last)
         stats.move(from: old.id, to: new)
         if readerRoute?.book.id == old.id { readerRoute?.book = new }
         lastSwitch = (old.id, new)
