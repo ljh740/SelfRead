@@ -1,0 +1,85 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 补发已有版本的未签名 IPA（例如 v1.0.0）
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - name: 检查版本标签
+        if: env.TAG != ''
+        run: '[[ "$TAG" =~ ^v[0-9][0-9A-Za-z._-]*$ ]]'
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
+
+      - name: 构建未签名 Release
+        run: |
+          xcodebuild -version
+          xcodebuild -project SelfRead.xcodeproj -scheme SelfRead -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO build
+
+      - name: 打包并检查 IPA
+        run: |
+          app=build/Build/Products/Release-iphoneos/SelfRead.app
+          test -x "$app/SelfRead"
+          test ! -e "$app/embedded.mobileprovision"
+          test ! -d "$app/_CodeSignature"
+          plutil -lint "$app/Info.plist"
+          mkdir Payload
+          ditto "$app" Payload/SelfRead.app
+          zip -qry "SelfRead-${TAG:-main}-unsigned.ipa" Payload
+          unzip -tq "SelfRead-${TAG:-main}-unsigned.ipa"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.TAG != ''
+        with:
+          name: ipa
+          path: SelfRead-*-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ipa
+      - name: 发布未签名 IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ipa="SelfRead-$TAG-unsigned.ipa"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ipa"
+          else
+            gh release create "$TAG" "$ipa" --verify-tag --title "阅己 $TAG" \
+              --notes "适用于 iOS 27 及以上。IPA 未签名，安装前请自行签名。"
+          fi
