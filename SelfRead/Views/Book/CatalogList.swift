@@ -25,29 +25,45 @@ struct CatalogList: View {
         var rules: [BlockRule]
     }
 
-    private var visibleIndices: [Int] {
-        let base = reversed ? Array(chapters.indices.reversed()) : Array(chapters.indices)
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty, titles.count == chapters.count else { return base }
-        let simplifiedQuery = ChineseConverter.toSimplified(q)
-        // 纯数字：匹配“第 N 章”，也匹配包含该数字的标题
-        let number = Int(q)
-        return base.filter { index in
-            let title = titles[index]
-            if let number, title.contains("第\(number)章") || title.contains("第 \(number) 章") { return true }
-            return title.localizedCaseInsensitiveContains(simplifiedQuery)
+    private struct TitleQuery: Equatable, Sendable {
+        let text: String
+        let titles: [String]
+
+        @concurrent
+        func matches() async -> [Int] {
+            let query = ChineseConverter.toSimplified(text)
+            // 纯数字也匹配去掉前导零后的章号。
+            let number = Int(text).map { ("第\($0)章", "第 \($0) 章") }
+            var result: [Int] = []
+            for (index, title) in titles.enumerated() {
+                if Task.isCancelled { return [] }
+                if let number, title.contains(number.0) || title.contains(number.1) {
+                    result.append(index)
+                } else if title.localizedCaseInsensitiveContains(query) {
+                    result.append(index)
+                }
+            }
+            return result
         }
     }
 
+    @State private var titleResult: (query: TitleQuery, indices: [Int])?
+
     var body: some View {
         ScrollViewReader { proxy in
+            let text = query.trimmingCharacters(in: .whitespaces)
+            let search = scope == .title && !text.isEmpty && titles.count == chapters.count
+                ? TitleQuery(text: text, titles: titles) : nil
+            // 连续输入时沿用同一目录的上一批结果，避免列表先清空再重建。
+            let matches = search != nil && titleResult?.query.titles == titles ? titleResult?.indices : nil
+            let indices = matches ?? (scope == .title ? Array(chapters.indices) : [])
             // 两种范围各用一个列表，切换后互不影响滚动位置
             Group {
                 if scope == .content {
                     List { contentResults }
                 } else {
                     List {
-                        ForEach(visibleIndices, id: \.self) { index in
+                        ForEach(reversed ? Array(indices.reversed()) : indices, id: \.self) { index in
                             Button {
                                 onSelect(index, 0)
                             } label: {
@@ -75,7 +91,7 @@ struct CatalogList: View {
             .overlay {
                 if scope == .content {
                     contentPlaceholder
-                } else if !query.isEmpty && visibleIndices.isEmpty {
+                } else if matches?.isEmpty == true, titleResult?.query == search {
                     ContentUnavailableView.search(text: query)
                 }
             }
@@ -94,12 +110,21 @@ struct CatalogList: View {
                     if scope == .title { Button(reversed ? "正序" : "倒序") { reversed.toggle() } }
                 }
             }
+            .task(id: search) {
+                guard let search else {
+                    titleResult = nil
+                    return
+                }
+                let indices = await search.matches()
+                guard !Task.isCancelled else { return }
+                titleResult = (search, indices)
+            }
             .task(id: chapters) {
                 // 预先把章节名转为简体用于搜索（后台执行，几千章也不卡）
-                let source = chapters.map(\.title)
+                let source = chapters
                 titles = []
                 let converted = await Task.detached(priority: .userInitiated) {
-                    source.map(ChineseConverter.toSimplified)
+                    source.map { ChineseConverter.toSimplified($0.title) }
                 }.value
                 guard !Task.isCancelled else { return }
                 titles = converted
