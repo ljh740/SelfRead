@@ -1,3 +1,4 @@
+import Foundation
 import Network
 import Observation
 
@@ -10,7 +11,7 @@ final class NetworkMonitor {
     private(set) var isOnline = true
 
     @ObservationIgnored private let monitor = NWPathMonitor()
-    @ObservationIgnored private var waiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var waiters: [UUID: CheckedContinuation<Void, Never>] = [:]
 
     private init() {
         monitor.pathUpdateHandler = { path in
@@ -25,13 +26,20 @@ final class NetworkMonitor {
         guard online else { return }
         let pending = waiters
         waiters.removeAll()
-        pending.forEach { $0.resume() }
+        for waiter in pending.values { waiter.resume() }
     }
 
     /// 等待网络恢复（已联网则立即返回）
     func waitUntilOnline() async {
-        if isOnline { return }
-        await withCheckedContinuation { waiters.append($0) }
+        guard !isOnline, !Task.isCancelled else { return }
+        let id = UUID()
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { waiters[id] = $0 }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                self?.waiters.removeValue(forKey: id)?.resume()
+            }
+        }
     }
 
     /// 结合当前网络状态给出用户可读的错误说明

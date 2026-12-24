@@ -115,6 +115,11 @@ struct PagedReader: UIViewControllerRepresentable {
         PagedReaderController(model: model, style: style, onTapCenter: onTapCenter)
     }
 
+    static func dismantleUIViewController(_ controller: PagedReaderController, coordinator: ()) {
+        controller.cancelLoading()
+        controller.setAutoTurn(interval: nil)
+    }
+
     func updateUIViewController(_ controller: PagedReaderController, context: Context) {
         controller.onTapCenter = onTapCenter
         controller.autoActive = autoActive
@@ -132,6 +137,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
     var onTapCenter: () -> Void
     var autoActive = false
     private(set) var style: PageStyle
+    private var loadingTask: Task<Void, Never>?
     private var autoTimer: Timer?
     private var autoInterval: Double?
 
@@ -370,6 +376,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
 
     /// userInitiated 为 true 表示用户翻页到达，此时才更新阅读进度
     private func didShow(_ controller: UIViewController, userInitiated: Bool = true) {
+        cancelLoading()
         if let page = controller as? PageContentController, let layout = layout(for: page.chapter) {
             model.showPage(chapter: page.chapter, page: page.page, count: page.pageCount)
             if userInitiated {
@@ -384,13 +391,20 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
         }
     }
 
+    func cancelLoading() {
+        loadingTask?.cancel()
+        loadingTask = nil
+    }
+
     private func startLoading(_ loading: LoadingPageController) {
+        cancelLoading()
         loading.showLoading()
-        Task { @MainActor [weak self, weak loading] in
+        loadingTask = Task { @MainActor [weak self, weak loading] in
             guard let self, let loading else { return }
             do {
                 try await self.model.load(loading.chapter)
-                guard !self.isTransitioning, self.pageController.viewControllers?.first === loading else { return }
+                guard !Task.isCancelled, !self.isTransitioning, self.pageController.viewControllers?.first === loading
+                else { return }
                 let target: UIViewController
                 if loading.fromAnchor {
                     // 定位到的章节加载完成：按锚点段落显示
@@ -402,6 +416,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
                 self.pageController.setViewControllers(self.controllers(for: target), direction: .forward, animated: false)
                 self.didShow(target, userInitiated: !loading.fromAnchor)
             } catch {
+                guard !Task.isCancelled, self.pageController.viewControllers?.first === loading else { return }
                 let monitor = NetworkMonitor.shared
                 loading.showError(monitor.describe(error, offlineHint: "网络不可用，联网后自动继续")) { [weak self, weak loading] in
                     guard let self, let loading else { return }
@@ -409,7 +424,7 @@ final class PagedReaderController: UIViewController, UIPageViewControllerDataSou
                 }
                 if !monitor.isOnline {
                     await monitor.waitUntilOnline()
-                    guard self.pageController.viewControllers?.first === loading else { return }
+                    guard !Task.isCancelled, self.pageController.viewControllers?.first === loading else { return }
                     self.startLoading(loading)
                 }
             }

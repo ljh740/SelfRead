@@ -258,6 +258,7 @@ struct ScrollReader: View {
                         // 断网导致的失败：网络恢复后自动重试
                         guard !NetworkMonitor.shared.isOnline else { return }
                         await NetworkMonitor.shared.waitUntilOnline()
+                        guard !Task.isCancelled, model.scrollRange.upperBound == index else { return }
                         await model.appendNext()
                     }
             } else {
