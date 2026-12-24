@@ -22,8 +22,9 @@ struct FakeSource: BookSource {
     }
 
     func book(_ id: String, client: any PageClient) async throws -> BookDetail {
-        BookDetail(id: id, title: "假书", author: "", cover: nil, category: "", status: "", intro: "",
-                   latestChapter: "", latestChapterId: nil, updateTime: "", rating: "", wordCount: "")
+        BookDetail(
+            id: id, title: "假书", author: "", cover: nil, category: "", status: "", intro: "",
+            latestChapter: "", latestChapterId: nil, updateTime: "", rating: "", wordCount: "")
     }
 
     func catalog(_ bookId: String, client: any PageClient) async throws -> [ChapterRef] {
@@ -36,7 +37,8 @@ struct FakeSource: BookSource {
     }
 
     private func summary(_ title: String) -> BookSummary {
-        BookSummary(id: "42", title: title, author: "", cover: nil, intro: "", status: "", category: "", latestChapter: "")
+        BookSummary(
+            id: "42", title: title, author: "", cover: nil, intro: "", status: "", category: "", latestChapter: "")
     }
 }
 
@@ -49,8 +51,10 @@ extension XCTestCase {
     func repository(_ sources: [any BookSource]) -> (BookRepository, DiskCache) {
         let cache = DiskCache(name: "BookSourceTests." + UUID().uuidString)
         addTeardownBlock { try? FileManager.default.removeItem(at: cache.directory) }
-        let repository = BookRepository(registry: SourceRegistry(sources: sources), client: FakeClient(),
-                                        cache: cache, shelfStore: cache) { _ in false }
+        let repository = BookRepository(
+            registry: SourceRegistry(sources: sources), client: FakeClient(),
+            cache: cache, shelfStore: cache
+        ) { _ in false }
         return (repository, cache)
     }
 

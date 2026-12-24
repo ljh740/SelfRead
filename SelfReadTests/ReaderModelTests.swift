@@ -55,8 +55,10 @@ final class ReaderModelTests: XCTestCase {
     }
 
     func testFailedOpenPreservesProgressAndRetryTarget() async throws {
-        let (model, library, cache) = reader(FakeSource(chapters: refs, beforeChapter: { _ in throw EngineError.blocked }))
-        let saved = ReadingProgress(chapterIndex: 6, chapterId: "6", chapterTitle: "第六章", paragraph: 1, totalChapters: 15)
+        let (model, library, cache) = reader(
+            FakeSource(chapters: refs, beforeChapter: { _ in throw EngineError.blocked }))
+        let saved = ReadingProgress(
+            chapterIndex: 6, chapterId: "6", chapterTitle: "第六章", paragraph: 1, totalChapters: 15)
         library.updateProgress(model.book, progress: saved)
         await model.start(chapterIndex: nil)
         guard case .failed = model.phase else { return XCTFail("应加载失败") }
@@ -76,8 +78,10 @@ final class ReaderModelTests: XCTestCase {
         model.commitProgress()
         XCTAssertEqual(library.progress(for: model.book.id)?.chapterId, "3")
         model.retire()
-        let api = BookRepository(registry: SourceRegistry(sources: [FakeSource(chapters: refs)]),
-                                 client: FakeClient(), cache: cache, shelfStore: cache) { _ in false }
+        let api = BookRepository(
+            registry: SourceRegistry(sources: [FakeSource(chapters: refs)]),
+            client: FakeClient(), cache: cache, shelfStore: cache
+        ) { _ in false }
         let reopened = ReaderModel(book: model.book, api: api, library: library, simplified: false)
         await reopened.start(chapterIndex: nil)
         XCTAssertEqual(reopened.position.chapter, 3)
@@ -109,9 +113,12 @@ final class ReaderModelTests: XCTestCase {
 
     func testLateAppendCannotReplaceJump() async {
         let gate = ChapterGate()
-        let (model, _, _) = reader(FakeSource(chapters: refs, beforeChapter: { id in
-            if id == "1" { await gate.pause() }
-        }))
+        let (model, _, _) = reader(
+            FakeSource(
+                chapters: refs,
+                beforeChapter: { id in
+                    if id == "1" { await gate.pause() }
+                }))
         await model.start(chapterIndex: 0)
         let append = Task { await model.appendNext() }
         await gate.waitForRequest()
@@ -125,9 +132,12 @@ final class ReaderModelTests: XCTestCase {
 
     func testSharedLoadPublishesDisplayBeforeReturning() async throws {
         let gate = ChapterGate()
-        let (model, _, _) = reader(FakeSource(chapters: refs, beforeChapter: { id in
-            if id == "1" { await gate.pause() }
-        }))
+        let (model, _, _) = reader(
+            FakeSource(
+                chapters: refs,
+                beforeChapter: { id in
+                    if id == "1" { await gate.pause() }
+                }))
         await model.start(chapterIndex: 0)
         let first = Task { try await model.load(1) }
         await gate.waitForRequest()
