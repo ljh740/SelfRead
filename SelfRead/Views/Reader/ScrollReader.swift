@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// 滚动几何信息。用普通引用类型保存，滚动时更新不会触发视图重绘。
-private final class ScrollGeometryBox {
+/// 滚动位置和自动滚动状态。逐帧更新不触发 SwiftUI 视图重绘。
+@MainActor
+private final class ScrollReaderState {
     struct Metrics: Equatable {
         let height: CGFloat
+        let bottom: CGFloat
         let atBottom: Bool
     }
 
@@ -14,7 +16,62 @@ private final class ScrollGeometryBox {
     var visible: Set<ReadPosition> = []
     /// SwiftUI ScrollView 底层的 UIScrollView。LazyVStack 的估算高度会不断变化，
     /// scrollTo(y:) 与 contentOffset 的坐标对不上，按点滚动（自动滚动、翻屏）直接操作它才精确
-    weak var scrollView: UIScrollView?
+    weak var scrollView: UIScrollView? {
+        didSet { resumeIfPaused() }
+    }
+
+    private var link: CADisplayLink?
+    private var speed: CGFloat = 0
+    private var lastTime: CFTimeInterval = 0
+    private var pending: CGFloat = 0
+
+    func setSpeed(_ value: Double?) {
+        link?.invalidate()
+        link = nil
+        guard let value, value > 0 else { return }
+        speed = value
+        pending = 0
+        lastTime = 0
+        // 慢速时降低刷新频率，每次位移约一个点。快速滚动保持 60 帧。
+        let fps: Float = value <= 24 ? 30 : value <= 40 ? 40 : 60
+        let displayLink = CADisplayLink(target: self, selector: #selector(tick))
+        displayLink.preferredFrameRateRange = .init(minimum: 30, maximum: fps, preferred: fps)
+        displayLink.add(to: .main, forMode: .common)
+        link = displayLink
+    }
+
+    /// 等到追加章节、重新排版或手动回滚后再试，不在书末轮询。
+    func resumeIfPaused() {
+        guard let link, link.isPaused else { return }
+        lastTime = 0
+        link.isPaused = false
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        let now = link.timestamp
+        defer { lastTime = now }
+        guard let scrollView else {
+            link.isPaused = true
+            return
+        }
+        guard lastTime > 0, !scrollView.isTracking,
+              !scrollView.isDragging, !scrollView.isDecelerating else { return }
+        let maxY = scrollView.contentSize.height - scrollView.bounds.height + scrollView.adjustedContentInset.bottom
+        let offset = scrollView.contentOffset.y
+        let scale = scrollView.traitCollection.displayScale
+        // 实际偏移量可能被对齐到物理像素，剩余不足半个像素也视为到底。
+        guard maxY - offset > 0.5 / scale else {
+            pending = 0
+            link.isPaused = true
+            return
+        }
+        // 累积不足一个像素的位移。系统卡顿后不追赶过长的距离。
+        pending += speed * min(now - lastTime, 0.1)
+        let step = (pending * scale).rounded(.down) / scale
+        guard step > 0 else { return }
+        pending -= step
+        scrollView.contentOffset.y = min(offset + step, maxY)
+    }
 }
 
 /// 放在滚动内容里，向上查找所在的 UIScrollView
@@ -49,6 +106,7 @@ private struct ScrollViewResolver: UIViewRepresentable {
 
 /// 上下滚动模式：章节首尾相接，读到末尾自动加载下一章。
 struct ScrollReader: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(ReaderSettings.self) private var settings
     var model: ReaderModel
     var theme: ReaderTheme
@@ -61,13 +119,14 @@ struct ScrollReader: View {
     var onBlock: (String) -> Void = { _ in }
 
     @State private var scrollPosition = ScrollPosition(idType: ReadPosition.self)
-    @State private var geometry = ScrollGeometryBox()
+    @State private var geometry = ScrollReaderState()
     @State private var restoring = true
 
     var body: some View {
         let bodyFont = settings.bodyFont
         let titleFont = settings.titleFont
         let lineSpacing = settings.lineSpacing
+        let speed = scenePhase == .active && !restoring ? autoScrollSpeed : nil
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: paragraphGap) {
@@ -129,12 +188,13 @@ struct ScrollReader: View {
         .onAppear { model.showScroll(endVisible: false) }
         .scrollIndicators(.hidden)
         .scrollPosition($scrollPosition, anchor: .top)
-        .onScrollGeometryChange(for: ScrollGeometryBox.Metrics.self) { value in
+        .onScrollGeometryChange(for: ScrollReaderState.Metrics.self) { value in
             let height = value.containerSize.height
             let bottom = value.contentSize.height + value.contentInsets.bottom
-            return .init(height: height, atBottom: value.contentSize.height > 0 && value.contentOffset.y + height >= bottom - 1)
+            return .init(height: height, bottom: bottom, atBottom: value.contentSize.height > 0 && value.contentOffset.y + height >= bottom - 1)
         } action: { old, new in
             geometry.metrics = new
+            geometry.resumeIfPaused()
             if old.atBottom != new.atBottom { recordPosition() }
         }
         .onScrollTargetVisibilityChange(idType: ReadPosition.self, threshold: 0.3) { ids in
@@ -166,30 +226,11 @@ struct ScrollReader: View {
                 scrollPosition.scrollTo(id: speaking, anchor: UnitPoint(x: 0.5, y: 0.25))
             }
         }
-        .task(id: autoScrollSpeed) {
-            guard let speed = autoScrollSpeed else { return }
-            var last = Date()
-            var pending: CGFloat = 0
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(16))
-                let now = Date()
-                let dt = now.timeIntervalSince(last)
-                last = now
-                guard let scrollView = geometry.scrollView, !restoring,
-                      !scrollView.isTracking, !scrollView.isDecelerating else { pending = 0; continue }
-                // 按像素累积，慢速时每帧位移不足一个像素也不会被舍掉
-                let scale = scrollView.traitCollection.displayScale
-                pending += speed * dt
-                let step = (pending * scale).rounded(.down) / scale
-                guard step > 0 else { continue }
-                pending -= step
-                let maxY = scrollView.contentSize.height - scrollView.bounds.height + scrollView.adjustedContentInset.bottom
-                let y = min(scrollView.contentOffset.y + step, maxY)
-                if y > scrollView.contentOffset.y {
-                    scrollView.contentOffset.y = y
-                }
-            }
+        .onScrollPhaseChange { _, phase in
+            if phase == .idle { geometry.resumeIfPaused() }
         }
+        .onChange(of: speed, initial: true) { _, value in geometry.setSpeed(value) }
+        .onDisappear { geometry.setSpeed(nil) }
         #if DEBUG || DEBUGHOOKS
         .task {
             // 调试：自动触发“加载上一章”，验证插入后位置不跳动
