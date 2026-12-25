@@ -229,7 +229,11 @@ struct ScrollReader: View {
         .onScrollPhaseChange { _, phase in
             if phase == .idle { geometry.resumeIfPaused() }
         }
-        .onChange(of: speed, initial: true) { _, value in geometry.setSpeed(value) }
+        .onChange(of: speed, initial: true) { _, value in
+            // 自动滚动直接修改偏移量，释放恢复阅读时的段落锚点，避免追加章节时跳回原处。
+            if value != nil { scrollPosition = ScrollPosition(idType: ReadPosition.self) }
+            geometry.setSpeed(value)
+        }
         .onDisappear { geometry.setSpeed(nil) }
         #if DEBUG || DEBUGHOOKS
         .task {
