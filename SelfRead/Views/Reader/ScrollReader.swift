@@ -213,7 +213,12 @@ struct ScrollReader: View {
     private func recordPosition() {
         guard !restoring, let first = geometry.topVisible, model.scrollRange.contains(first.chapter) else { return }
         let end = ReadPosition(chapter: model.catalog.count - 1, paragraph: Int.max)
+        let lowerBound = model.scrollRange.lowerBound
         model.updateScrollPosition(first, atBottom: geometry.metrics?.atBottom == true && geometry.visible.contains(end))
+        // 移除上方旧章节后，按段落重新定位，避免沿用原来的滚动偏移量。
+        if model.scrollRange.lowerBound > lowerBound {
+            scrollPosition.scrollTo(id: first, anchor: .top)
+        }
     }
 
     /// 在顶部插入上一章后，把原先位于顶部的段落重新对齐，避免阅读位置跳动
